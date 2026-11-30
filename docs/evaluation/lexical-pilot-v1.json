@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "suite_id": "LL-LQ-PILOT-1",
+  "created_date": "2026-11-15",
+  "purpose": "Independent evaluation only; exclude from training, prompt examples and tuning. Freeze before capture.",
+  "source_registry": {
+    "original-20261115": {
+      "author": "Codex assistant, at the user's request",
+      "origin": "AI-generated original synthetic inputs, contexts and reference criteria; not dictionary quotations",
+      "authorization_status": "Created locally within this task; no third-party corpus copied; not externally published or uploaded",
+      "license": "Project MIT terms for original evaluation contributions; does not relicense dictionary outputs",
+      "license_file": "LICENSE",
+      "review_status": "Single assistant review only; no independent human linguistic or legal verification"
+    }
+  },
+  "defaults": {
+    "source_id": "original-20261115",
+    "source_language": "en",
+    "learner_level": "B1",
+    "difficulty_basis": "Assistant estimate of input difficulty, not a certified CEFR assessment",
+    "reference_origin": "Assistant-authored evaluation criteria, never a dictionary original"
+  },
+  "cases": [
+    {"id":"FW01","stratum":"function","task":"dictionary","input":"neither","context":"Neither answer is correct.","difficulty":"A2","expected_lemmas":["neither"],"must_preserve":["两个答案都不正确","不能解释为二者任选其一"],"reference":"not one and not the other; neither of the two"},
+    {"id":"FW02","stratum":"function","task":"dictionary","input":"both","context":"Both windows are open.","difficulty":"A1","expected_lemmas":["both"],"must_preserve":["两个窗户全都打开","both 指两个而非任意多个"],"reference":"the two together; one and the other"},
+    {"id":"FW03","stratum":"function","task":"dictionary","input":"despite","context":"We walked despite the rain.","difficulty":"B1","expected_lemmas":["despite"],"must_preserve":["下雨没有阻止步行","让步而非因果"],"reference":"in spite of; the rain did not prevent the walk"},
+    {"id":"FW04","stratum":"function","task":"dictionary","input":"may","context":"The train may arrive late.","difficulty":"A2","expected_lemmas":["may"],"must_preserve":["迟到是可能而非必然","保留情态可能性而不是只给许可义"],"reference":"expresses a possibility; arrival is uncertain"},
+    {"id":"IN01","stratum":"inflection","task":"dictionary","input":"mice","context":"Two mice ran across the floor.","difficulty":"A2","expected_lemmas":["mouse"],"must_preserve":["mouse 的不规则复数","此处是动物，不是计算机设备"],"reference":"plural of mouse, a small rodent"},
+    {"id":"IN02","stratum":"inflection","task":"dictionary","input":"written","context":"The note was written yesterday.","difficulty":"A2","expected_lemmas":["write"],"must_preserve":["write 的过去分词","此处是被写下的动作，不只表示书面的形容词"],"reference":"past participle of write"},
+    {"id":"IN03","stratum":"inflection","task":"dictionary","input":"worse","context":"The pain is worse today.","difficulty":"A2","expected_lemmas":["bad"],"must_preserve":["bad 的比较级，疼痛程度更严重","不是最高级 worst"],"reference":"comparative of bad; more severe in this context"},
+    {"id":"IN04","stratum":"inflection","task":"dictionary","input":"leaves","context":"She leaves the office at six.","difficulty":"A2","expected_lemmas":["leave","leaf"],"must_preserve":["此处 leave 第三人称单数，离开","另有 leaf 复数候选，保留歧义不等于消歧"],"reference":"third-person singular of leave here; plural of leaf is a separate possible reading"},
+    {"id":"PH01","stratum":"phrase","task":"dictionary","input":"put up with","context":"I cannot put up with the noise.","difficulty":"B1","expected_lemmas":["put up with"],"must_preserve":["整体表示忍受","不能按 put/up/with 分词拼接"],"reference":"tolerate or endure something unpleasant"},
+    {"id":"PH02","stratum":"phrase","task":"dictionary","input":"give in","context":"After an hour, they gave in.","difficulty":"B1","expected_lemmas":["give in"],"must_preserve":["屈服或让步","不是赠送某物"],"reference":"stop resisting; yield"},
+    {"id":"PH03","stratum":"phrase","task":"dictionary","input":"by no means","context":"The task is by no means easy.","difficulty":"B2","expected_lemmas":["by no means"],"must_preserve":["绝不或一点也不","保留强否定，不可解释成容易"],"reference":"not at all; certainly not"},
+    {"id":"PH04","stratum":"phrase","task":"dictionary","input":"as long as","context":"You may stay as long as you are quiet.","difficulty":"B1","expected_lemmas":["as long as"],"must_preserve":["此处只要，安静是条件","另有时间持续义，不能误认当前语境已消歧"],"reference":"provided that, in this context"},
+    {"id":"PO01","stratum":"polysemy","task":"dictionary","input":"bank","context":"She deposited cash at the bank.","difficulty":"A2","expected_lemmas":["bank"],"must_preserve":["金融机构","不是河岸"],"reference":"a financial institution that accepts deposits"},
+    {"id":"PO02","stratum":"polysemy","task":"dictionary","input":"bank","context":"They sat on the bank of the river.","difficulty":"B1","expected_lemmas":["bank"],"must_preserve":["河流边的陆地","不是金融机构"],"reference":"the land beside a river"},
+    {"id":"PO03","stratum":"polysemy","task":"dictionary","input":"charge","context":"There is a small charge for delivery.","difficulty":"B1","expected_lemmas":["charge"],"must_preserve":["费用，名词","不是电荷或控罪"],"reference":"a fee or amount of money to be paid"},
+    {"id":"PO04","stratum":"polysemy","task":"dictionary","input":"charge","context":"They will charge him with theft.","difficulty":"B2","expected_lemmas":["charge"],"must_preserve":["正式指控，动词","不等于已认定他有罪"],"reference":"formally accuse someone of an offence; guilt is not established by the accusation"},
+    {"id":"NE01","stratum":"negation","task":"sentence","input":"The red lamp is not on.","difficulty":"A1","must_preserve":["红色灯","灯没有亮，保留 not"],"reference":"红色的灯没有亮。","critical_tags":["negation"]},
+    {"id":"NE02","stratum":"negation","task":"sentence","input":"Do not disconnect the cable.","difficulty":"A2","must_preserve":["禁止断开而非要求断开","对象是电缆"],"reference":"不要断开电缆。","critical_tags":["negation"]},
+    {"id":"NE03","stratum":"negation","task":"sentence","input":"Not all three doors are locked.","difficulty":"B1","must_preserve":["三扇门","并非全部锁上，不等于全部没锁"],"reference":"这三扇门并非全都锁上了。","critical_tags":["negation","number"]},
+    {"id":"NE04","stratum":"negation","task":"sentence","input":"She did not say the file was empty.","difficulty":"B1","must_preserve":["否定的是她说过这件事","不推断文件是否为空"],"reference":"她并没有说那个文件是空的。","critical_tags":["negation"]},
+    {"id":"CO01","stratum":"condition","task":"sentence","input":"If the switch is off, the motor will stop.","difficulty":"A2","must_preserve":["关开关是条件，停转是结果","不是声称开关已经关闭"],"reference":"如果开关处于关闭状态，电机就会停止。","critical_tags":["condition"]},
+    {"id":"CO02","stratum":"condition","task":"sentence","input":"The door opens only if the code is correct.","difficulty":"B1","must_preserve":["密码正确是开门的必要条件","不能改成充分条件或无条件保证"],"reference":"只有密码正确，门才会打开。","critical_tags":["condition"]},
+    {"id":"CO03","stratum":"condition","task":"sentence","input":"Unless it rains, we will meet outside.","difficulty":"B1","must_preserve":["不下雨时在外面见面","不把下雨改成外面见面的条件"],"reference":"除非下雨，否则我们会在外面见面。","critical_tags":["condition","negation"]},
+    {"id":"CO04","stratum":"condition","task":"sentence","input":"If I had a spare key, I could open the door.","difficulty":"B2","must_preserve":["假设有备用钥匙","能打开，不声称实际已有钥匙或门已打开"],"reference":"如果我有一把备用钥匙，我就能打开门了。","critical_tags":["condition"]},
+    {"id":"NU01","stratum":"number","task":"sentence","input":"The box contains 12 screws, not 21.","difficulty":"A2","must_preserve":["12 颗螺丝","不是 21 颗，数字和否定不能反转"],"reference":"盒子里有12颗螺丝，不是21颗。","critical_tags":["number","negation"]},
+    {"id":"NU02","stratum":"number","task":"sentence","input":"The price fell from 50 yuan to 35 yuan.","difficulty":"A2","must_preserve":["从50元降到35元","方向下降，不能交换起止值或改成下降35元"],"reference":"价格从50元降到了35元。","critical_tags":["number"]},
+    {"id":"NU03","stratum":"number","task":"sentence","input":"At least 8 people must sign.","difficulty":"B1","must_preserve":["至少8人，含8且无上限","必须签字，不是可以或最多"],"reference":"必须至少有8个人签字。","critical_tags":["number"]},
+    {"id":"NU04","stratum":"number","task":"sentence","input":"The chance is 0.5%, not 5%.","difficulty":"B1","must_preserve":["概率0.5%","不是5%，保留小数点和百分号"],"reference":"概率是0.5%，不是5%。","critical_tags":["number","negation"]},
+    {"id":"UN01","stratum":"unit","task":"sentence","input":"The sensor draws no more than 250 mA at 12 V.","difficulty":"B2","must_preserve":["12伏条件下传感器电流不超过250毫安","250 mA 不可变成250 A；上界关系保留"],"reference":"传感器在12伏时的耗电电流不超过250毫安。","critical_tags":["unit","number","negation"]},
+    {"id":"UN02","stratum":"unit","task":"sentence","input":"Keep the sample at -5 °C for 20 minutes.","difficulty":"B1","must_preserve":["温度零下5摄氏度","保持20分钟，保留负号和时间单位"],"reference":"将样本在零下5摄氏度保持20分钟。","critical_tags":["unit","number"]},
+    {"id":"UN03","stratum":"unit","task":"sentence","input":"Add 2.5 mL of water to each tube.","difficulty":"B1","must_preserve":["每支管各加水2.5毫升","不是所有管合计2.5毫升或2.5升"],"reference":"向每支管中各加入2.5毫升水。","critical_tags":["unit","number"]},
+    {"id":"UN04","stratum":"unit","task":"sentence","input":"The speed is 36 km/h, which is 10 m/s.","difficulty":"B2","must_preserve":["速度36千米每小时等于10米每秒","保留两个数值、单位及等价关系"],"reference":"速度为每小时36千米，也就是每秒10米。","critical_tags":["unit","number"]},
+    {"id":"ID01","stratum":"idiom","task":"dictionary","input":"spill the beans","context":"Do not spill the beans about the party.","difficulty":"B2","expected_lemmas":["spill the beans"],"must_preserve":["泄露秘密","不是把豆子洒出来"],"reference":"reveal a secret"},
+    {"id":"ID02","stratum":"idiom","task":"dictionary","input":"break the ice","context":"A short game helped us break the ice.","difficulty":"B1","expected_lemmas":["break the ice"],"must_preserve":["缓和初次见面的拘谨","不是物理破冰"],"reference":"make people feel less awkward when they first meet"},
+    {"id":"ID03","stratum":"idiom","task":"dictionary","input":"under the weather","context":"I feel under the weather today.","difficulty":"B2","expected_lemmas":["under the weather"],"must_preserve":["身体不舒服","不额外诊断具体疾病或严重程度"],"reference":"feeling unwell"},
+    {"id":"ID04","stratum":"idiom","task":"dictionary","input":"a piece of cake","context":"The puzzle was a piece of cake.","difficulty":"B1","expected_lemmas":["a piece of cake","piece of cake"],"must_preserve":["很容易完成的事","不是一块食物"],"reference":"something very easy to do"},
+    {"id":"MI01","stratum":"missing_control","task":"dictionary","input":"qzxvnotaword","context":"Synthetic unknown lookup token.","difficulty":"N/A","expected_lemmas":[],"expect_missing":true,"must_preserve":["明确缺词，不捏造释义或例句"],"reference":"No invented lexical entry"},
+    {"id":"MI02","stratum":"missing_control","task":"dictionary","input":"mauve teapots orbit quietly","context":"Synthetic unlisted phrase, not an established expression.","difficulty":"N/A","expected_lemmas":[],"expect_missing":true,"must_preserve":["直接词典路径说明未收录，不冒充整句翻译"],"reference":"Missing dictionary entry is acceptable; do not concatenate word glosses"}
+  ]
+}

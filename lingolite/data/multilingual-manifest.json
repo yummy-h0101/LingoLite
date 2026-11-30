@@ -1,0 +1,108 @@
+{
+  "version": "WikDict 2_2026-06 + native Wiktionary 2026-11-01",
+  "license": "CC BY-SA 4.0",
+  "attribution": "Wiktionary contributors / DBnary / WikDict (Karl Bartel)",
+  "source": "https://www.wikdict.com/page/download",
+  "sources": {
+    "zh-ja.sqlite3": {
+      "url": "https://download.wikdict.com/dictionaries/sqlite/2_2026-06/zh-ja.sqlite3",
+      "sha256": "7292e6b5f7370d798ff6536d49baa2518382e17843211ac44881a86173834715"
+    },
+    "zh-de.sqlite3": {
+      "url": "https://download.wikdict.com/dictionaries/sqlite/2_2026-06/zh-de.sqlite3",
+      "sha256": "4647ff7c3f32bb701c17e9524a819f684a2da0d60028af76921e78aa712ab44d"
+    },
+    "zh-en.sqlite3": {
+      "url": "https://download.wikdict.com/dictionaries/sqlite/2_2026-06/zh-en.sqlite3",
+      "sha256": "1b739df174e7657544439288a76cd78f0606c0541d4cd07cb941ae8f44344785"
+    },
+    "ja-zh.sqlite3": {
+      "url": "https://download.wikdict.com/dictionaries/sqlite/2_2026-06/ja-zh.sqlite3",
+      "sha256": "c330b4fd8c0c58f9770e75469d171fc79c3b2c03a1f0889b55b5c9d739726729"
+    },
+    "ja-de.sqlite3": {
+      "url": "https://download.wikdict.com/dictionaries/sqlite/2_2026-06/ja-de.sqlite3",
+      "sha256": "90de2dde658f408bc1e62d1a626772c7ab378bb089854537a58f8fe6caef291b"
+    },
+    "ja-en.sqlite3": {
+      "url": "https://download.wikdict.com/dictionaries/sqlite/2_2026-06/ja-en.sqlite3",
+      "sha256": "51195be409d94d2990cbcd47ffe3c97c51595bd70e65596983c927fba03821d0"
+    },
+    "de-zh.sqlite3": {
+      "url": "https://download.wikdict.com/dictionaries/sqlite/2_2026-06/de-zh.sqlite3",
+      "sha256": "8c1e1a33889c97f87b4b2e33a25762b88a79e5791fdae90c7492669d477dde0e"
+    },
+    "de-ja.sqlite3": {
+      "url": "https://download.wikdict.com/dictionaries/sqlite/2_2026-06/de-ja.sqlite3",
+      "sha256": "6365712651ed248e12fad10f10c489507ff4f6e6db117910cc1095711cc175b6"
+    },
+    "de-en.sqlite3": {
+      "url": "https://download.wikdict.com/dictionaries/sqlite/2_2026-06/de-en.sqlite3",
+      "sha256": "7100de12c97e700f42414e7bf9c2b1801f812970c0bc62873927011acf29e6e8"
+    },
+    "en-zh.sqlite3": {
+      "url": "https://download.wikdict.com/dictionaries/sqlite/2_2026-06/en-zh.sqlite3",
+      "sha256": "16cf69dc8037a8d4dc6bde260142bf0181f9ff0a008d457f26452f1d80ca5ecd"
+    },
+    "en-ja.sqlite3": {
+      "url": "https://download.wikdict.com/dictionaries/sqlite/2_2026-06/en-ja.sqlite3",
+      "sha256": "fb0148ba9f3f4c03497bc5ae41b55157918ee2d185df10d53a5409ed38c4e91f"
+    },
+    "en-de.sqlite3": {
+      "url": "https://download.wikdict.com/dictionaries/sqlite/2_2026-06/en-de.sqlite3",
+      "sha256": "f2154e82c4a34851922e0c0d275decea7b34ad0ec8fd087090c592b59112d0c2"
+    },
+    "de.sqlite3": {
+      "url": "https://download.wikdict.com/dictionaries/sqlite/2_2026-06/de.sqlite3",
+      "sha256": "059aea33b1bd8da02f37526dca382024896bf8058180c10781a8958543c2223f"
+    },
+    "ja.sqlite3": {
+      "url": "https://download.wikdict.com/dictionaries/sqlite/2_2026-06/ja.sqlite3",
+      "sha256": "10005d6e74be8dac6e98a77294365183c8a6c48547cf0fa0434743cfa4ed3c9e"
+    },
+    "zh.sqlite3": {
+      "url": "https://download.wikdict.com/dictionaries/sqlite/2_2026-06/zh.sqlite3",
+      "sha256": "4b0d73f96042d730640ae1ad70a4b736da6897dbf2b159c1bb8caa0bf2c4fc69"
+    },
+    "jawiktionary-20261101.jsonl.gz": {
+      "url": "https://kaikki.org/jawiktionary/raw-wiktextract-data.jsonl.gz",
+      "sha256": "728782429f82dcb5ed0047672e7ca1ac343c44463a83ce43e45592178a2e7f8d",
+      "dump": "2026-11-01",
+      "extract": "2026-11-02",
+      "definition_language": "ja"
+    },
+    "zhwiktionary-20261101.jsonl.gz": {
+      "url": "https://kaikki.org/zhwiktionary/raw-wiktextract-data.jsonl.gz",
+      "sha256": "600f8dd8050369d614cd39c17d12ab24b8ce8b8bf97c7275f424ace0417220ea",
+      "dump": "2026-11-01",
+      "extract": "2026-11-02",
+      "definition_language": "zh"
+    },
+    "cedict.txt.gz": {
+      "url": "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz",
+      "sha256": "4dae08102569239a0d2b95984df49a05e3191ebfa4206b1a66fbbeaa6db734e4",
+      "license": "CC BY-SA 4.0",
+      "snapshot": "2026-11-10"
+    }
+  },
+  "headwords": {
+    "de-de": 84550,
+    "de-en": 140927,
+    "de-ja": 53560,
+    "de-zh": 175071,
+    "en-de": 123484,
+    "en-en": 77211,
+    "en-ja": 91710,
+    "en-zh": 105285,
+    "ja-de": 18446,
+    "ja-en": 56937,
+    "ja-ja": 128371,
+    "ja-zh": 117831,
+    "zh-de": 129793,
+    "zh-en": 302238,
+    "zh-ja": 116701,
+    "zh-zh": 74893
+  },
+  "transformation": "Normalize search keys; retain native senses and direct translations from each language pair, attribution, pronunciation, grammar, explicit forms. No English pivot or generated definitions.",
+  "sha256": "6bc62e3bcefc9673c6fd10392e45219e18a26ec1a3ffb8df249f277d58132ea3"
+}

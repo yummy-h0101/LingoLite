@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "wordnet": {
+    "version": "3.0",
+    "license": "WordNet License",
+    "source": "https://wordnet.princeton.edu/",
+    "archive_url": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/corpora/wordnet.zip",
+    "sha256": "cbda5ea6eef7f36a97a43d4a75f85e07fccbb4f23657d27b4ccbc93e2646ab59",
+    "senses": 117659,
+    "entries": 206941,
+    "forms": 6053,
+    "headwords": 147306
+  },
+  "chinese_hints": {
+    "version": "2026-11-10T08:36:22Z",
+    "license": "CC-BY-SA-4.0",
+    "source": "https://www.mdbg.net/chinese/dictionary?page=cc-cedict",
+    "archive_url": "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz",
+    "sha256": "4dae08102569239a0d2b95984df49a05e3191ebfa4206b1a66fbbeaa6db734e4",
+    "transformation": "Invert whole English glosses and explicit semicolon alternatives; trim punctuation and leading 'to '; not sense-aligned.",
+    "rows": 142706,
+    "terms": 81303
+  },
+  "outputs": {
+    "wordnet.sqlite3": "8064878490612df565dd99490da7b3842efadbb1e58cbefebfd5ab8debf9632c",
+    "chinese_hints.sqlite3": "03514b3e99f41c958d8fa72565be9bea7ac3ddd3b25af6faf456dad73432e9e9",
+    "simple_english.sqlite3": "d2d4b3a14451db6c179062ccb5b93ed765a23b97c285b7b6c84ba067b86ac74b",
+    "bilingual.sqlite3": "73e19211f9fba61a32cce2ba23df253a0a2df46de10811e243726f7623d80f6f"
+  },
+  "simple_english": {
+    "version": "Simple English Wiktionary dump 2026-10-02; extracted 2026-11-02",
+    "license": "CC-BY-SA-4.0",
+    "authors": "Simple English Wiktionary contributors; extracted by Wiktextract / Kaikki.org",
+    "source": "https://kaikki.org/simplewiktionary/rawdata.html",
+    "archive_url": "https://kaikki.org/simplewiktionary/raw-wiktextract-data.jsonl.gz",
+    "archive": "simplewiktionary-20261002.jsonl.gz",
+    "sha256": "ddcd73f43d23daff9c38510e8f7a63c5a7262dc962f7cce85f105da4c418e79f",
+    "transformation": "English-only plain glosses and unattributed examples; indexed explicit inflections; omit inflection-only pages and affixes; retain per-entry source links.",
+    "headwords": 25005,
+    "senses": 40502,
+    "forms": 37871
+  },
+  "bilingual": {
+    "archive": "ecdict-20261112.csv.gz",
+    "sha256": "eff7be9cb29ebb96d079e61bbb5bc11c3981aebf8af6f003c5ed4fe95261eece",
+    "source": "https://github.com/skywind3000/ECDICT",
+    "archive_url": "https://raw.githubusercontent.com/skywind3000/ECDICT/master/ecdict.csv",
+    "snapshot_date": "2026-11-12",
+    "license": "MIT (upstream ECDICT)",
+    "headwords": 770238,
+    "pronunciations": 218065,
+    "transformation": "Index complete Chinese translations and supplied phonetic fields separately by normalized English word; normalize stress, schwa and length symbols; no generated pronunciations or definitions."
+  }
+}

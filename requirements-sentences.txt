@@ -1,0 +1,5 @@
+# Optional CPU sentence translation; grammar analysis is excluded from the app runtime.
+-r requirements.txt
+ctranslate2==4.9.0
+sentencepiece==0.2.3
+

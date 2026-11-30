@@ -1,0 +1,4 @@
+# Tested on Windows x64, Python 3.13.11. Includes Qt Widgets, excludes Qt Addons.
+PySide6-Essentials==6.12.0
+comtypes==1.5.0; sys_platform == 'win32'
+

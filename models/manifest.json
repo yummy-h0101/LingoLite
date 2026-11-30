@@ -1,0 +1,18 @@
+{
+  "format": "CTranslate2 + SentencePiece",
+  "package": "Argos translate-en_zh 1.9",
+  "url": "https://argos-net.com/v1/translate-en_zh-1_9.argosmodel",
+  "index": "https://raw.githubusercontent.com/argosopentech/argospm-index/main/index.json",
+  "archive_sha256": "433e7c4f034d87fbe2353161e05f18646d7999452f801a4e1f0378522b9850ab",
+  "original_model_license": "CC-BY-4.0",
+  "original_model_authors": ["Jörg Tiedemann", "Santhosh Thottingal"],
+  "citation": "OPUS-MT — Building open translation services for the World, EAMT 2020",
+  "changes": "Argos packaging; LingoLite imports CTranslate2 and SentencePiece files only, excluding Stanza / PyTorch weights.",
+  "runtime": "CPU int8, at most 4 inference threads; no network calls",
+  "grammar": {
+    "package": "spaCy en_core_web_sm 3.8.0",
+    "license": "MIT",
+    "source": "https://github.com/explosion/spacy-models/releases/tag/en_core_web_sm-3.8.0",
+    "role": "Traditional POS / dependency parsing; no generative language model"
+  }
+}

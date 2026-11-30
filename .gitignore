@@ -1,0 +1,12 @@
+.venv/
+.tmp/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+artifacts/
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+

@@ -1,0 +1,26 @@
+Simple English Wiktionary learner dictionary
+
+Copyright: Simple English Wiktionary contributors.
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+Full license: CC-BY-SA-4.0.txt in this directory.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Original work: https://simple.wiktionary.org/
+Each entry's source URL is stored in simple_english.sqlite3 and exposed in the
+word-card source tooltip and inline definition title tooltip. The history tab
+at each original page lists the contributors. Retain these notices and links.
+
+Extracted by Wiktextract / Kaikki.org:
+https://kaikki.org/simplewiktionary/rawdata.html
+Dump date: 2026-10-02. Extraction date: 2026-11-02.
+Archive: data/simplewiktionary-20261002.jsonl.gz (included in Source/data).
+SHA-256: ddcd73f43d23daff9c38510e8f7a63c5a7262dc962f7cce85f105da4c418e79f
+
+Changes by LingoLite: English-only selection, normalized lookup keys, SQLite
+indexes of plain glosses, unattributed examples and explicit inflections;
+omit affixes and inflection-only pages in favor of their canonical headword;
+retain per-entry original page links. Build script: scripts/build_learner_dictionary.py.
+The adapted database simple_english.sqlite3 is offered under CC BY-SA 4.0.
+No endorsement by Wiktionary or Kaikki.org is implied.
+WordNet, CC-CEDICT and the application's source code are separate works with
+their own licenses. This is not an Oxford, Cambridge or Longman dictionary.

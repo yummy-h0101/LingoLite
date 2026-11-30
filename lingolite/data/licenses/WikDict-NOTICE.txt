@@ -1,0 +1,25 @@
+WikDict 2_2026-06 — Chinese, Japanese, German and English data
+
+Wiktionary contributors, extracted by DBnary and converted by WikDict (Karl Bartel).
+https://www.wikdict.com/page/download
+https://download.wikdict.com/dictionaries/sqlite/2_2026-06/
+https://kaiko.getalp.org/
+https://www.wiktionary.org/
+
+Licensed under Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+The full license is included as CC-BY-SA-4.0.txt.
+
+LingoLite changes: search-key normalization, per-language SQLite indexes,
+deduplication and combining direct bilingual translations with original-language
+senses, pronunciation, grammatical information and explicit inflections.
+Each retained sense links to its Wiktionary page and contributor history.
+Source URLs and checksums: multilingual-manifest.json.
+Build recipe: scripts/build_multilingual_dictionary.py.
+Native Japanese and Chinese definitions also include the 2026-11-01 Wiktionary
+dumps extracted 2026-11-02 by Wiktextract / Kaikki (Tatu Ylonen and contributors).
+https://kaikki.org/jawiktionary/rawdata.html
+https://kaikki.org/zhwiktionary/rawdata.html
+These are also provided here under CC BY-SA 4.0; sense attribution names Kaikki.
+This derived dictionary is also licensed CC BY-SA 4.0, independently of the app.
+Coverage varies by language and direction. No warranty; no context disambiguation.
