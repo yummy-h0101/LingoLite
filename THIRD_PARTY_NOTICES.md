@@ -25,7 +25,8 @@ Extracted by Wiktextract / Kaikki.org from the 2026-10-02 dump on 2026-11-02:
 https://kaikki.org/simplewiktionary/rawdata.html . The pinned compressed original
 and transformation script accompany the portable package in Source. Changes:
 English-only plain glosses and unattributed examples, normalized SQLite lookup,
-explicit inflection indexes, inflection-only page and affix filtering. Full notice
+explicit inflection indexes, inflection-only page and affix filtering. LingoLite
+also corrected selected learner glosses and replaced the first rule example. Full notice
 and license: `lingolite/data/licenses/Simple-English-NOTICE.txt` and `CC-BY-SA-4.0.txt`.
 This supplement does not contain licensed Oxford, Cambridge or Longman content.
 
@@ -73,7 +74,7 @@ The source/wheel installation uses the dependency distributions. The Windows
 portable bundle includes Qt shared libraries under `_internal/PySide6` and
 `_internal/shiboken6`, with applicable licenses and the corresponding unmodified
 QtBase, QtSvg and PySide6 source archives in the separately supplied
-`LingoLite-0.4.0-Source-and-Licenses.zip` at the same release location. The libraries remain
+source-and-licenses archive at the same release location. The libraries remain
 replaceable with compatible modified versions. LingoLite's application source
 and build scripts are included under that archive's `Source` directory. Other runtime license notices
 are collected from their distributions under `Licenses/distributions`.

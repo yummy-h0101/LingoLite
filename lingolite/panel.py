@@ -2,6 +2,7 @@ from __future__ import annotations
 from html import escape
 import re
 import hashlib
+import sqlite3
 from urllib.parse import quote, unquote
 
 from PySide6.QtCore import QEvent, QPoint, QRect, QRectF, Qt, QTimer, Signal
@@ -12,15 +13,16 @@ from .glass import apply_backdrop
 from .learning import ResultComposer
 from .models import LookupResult
 from .navigation import DefinitionTrail, dictionary_editions
-from .storage import UserStore
+from .storage import ReadingNote, UserStore
 from .theme import PANEL_RADIUS, PANEL_WIDTH, POS, icon, label
-from .languages import BADGES, LEARNING_VIEWS, language_name, selection_language
+from .languages import BADGES, LEARNING_VIEWS, MAX_LOOKUP_LENGTH, language_name, selection_language
 
 MIN_PANEL_WIDTH = 250
 MAX_PANEL_WIDTH = 600
 POPUP_LAYOUT_SIZE_KEY = "popup_layout_size"
 RESIZE_MARGIN = 7
 MOUSE_WORD_LINKS = Qt.TextInteractionFlag.TextSelectableByMouse | Qt.TextInteractionFlag.LinksAccessibleByMouse
+SAVE_ERROR_MESSAGE = "保存失败，请检查用户数据目录。"
 
 
 def clamped_position(x, y, width, height, left, top, screen_width, screen_height):
@@ -90,16 +92,23 @@ class Popup(QFrame):
 
         self.search_bar = QWidget()
         self.search_bar.setObjectName("searchBar")
-        search_layout = QHBoxLayout(self.search_bar)
+        search_stack = QVBoxLayout(self.search_bar)
+        search_stack.setContentsMargins(0, 0, 0, 0)
+        search_stack.setSpacing(4)
+        search_layout = QHBoxLayout()
         search_layout.setContentsMargins(0, 0, 0, 0)
         search_layout.setSpacing(4)
         self.search = QLineEdit()
         self.search.setPlaceholderText("单词、短语或句子…")
-        self.search.setMaxLength(1800)
         self.search.returnPressed.connect(self.submit)
         search_layout.addWidget(self.search)
         self.go = self.tool("↵", "查词", self.submit)
         search_layout.addWidget(self.go)
+        search_stack.addLayout(search_layout)
+        self.search_error = label(f"输入超过 {MAX_LOOKUP_LENGTH} 字。请缩短后再查询。", "muted")
+        self.search_error.hide()
+        search_stack.addWidget(self.search_error)
+        self.search.textChanged.connect(self.update_search_error)
         self.outer.addWidget(self.search_bar)
 
         self.sentence_switch = QWidget()
@@ -144,6 +153,8 @@ class Popup(QFrame):
         for widget in (self.match, self.definition):
             self.enable_word_links(widget)
         self.body.addWidget(self.definition)
+        self.structure_notice = label("", "muted")
+        self.body.addWidget(self.structure_notice)
         self.definition.installEventFilter(self)
         self.match.installEventFilter(self)
         self._phrase_press = None
@@ -176,6 +187,8 @@ class Popup(QFrame):
         gloss_header.addWidget(self.gloss_context)
         self.gloss_sense = self.tool("›", "切换其他词义", self.next_gloss_sense)
         gloss_header.addWidget(self.gloss_sense)
+        self.gloss_save = self.tool("＋", "保存当前义项 · Ctrl+S", self.save_current)
+        gloss_header.addWidget(self.gloss_save)
         self.gloss_chinese = self.tool("中", "显示当前词的中文 · Ctrl+H", checkable=True)
         gloss_header.addWidget(self.gloss_chinese)
         gloss_header.addWidget(self.tool("×", "收起词义", self.hide_gloss))
@@ -281,6 +294,8 @@ class Popup(QFrame):
     def set_empty(self):
         self.structure_preview = False
         self._fragment_pending = False
+        self._fragment_note = None
+        self._source_note_page = None
         self._phrase_press = None
         self._selected_span = None
         self._source_link_return = None
@@ -296,19 +311,28 @@ class Popup(QFrame):
         self.match.setStyleSheet("")
         for widget in (self.entry_combo, self.sense_combo, self.pronunciation, self.match, self.example, self.hint,
                        self.more_text, self.source_combo, self.status, self.sentence_switch, self.inline_gloss, self.footer,
-                       self.fragment_text):
+                       self.fragment_text, self.structure_notice):
             widget.hide()
-        for button in (self.save, self.chinese, self.previous, self.next):
+        for button in (self.chinese, self.previous, self.next):
             button.setEnabled(False)
             button.hide()
-        self.save.setText("＋")
         self.presentation = None
+        self.refresh_save_actions()
         self.update_language_controls()
         self.english_view.setToolTip("")
         self.resize_to_content()
 
     def submit(self):
-        self.lookup_requested.emit(self.search.text())
+        text = self.search.text()
+        if len(text) <= MAX_LOOKUP_LENGTH:
+            self.lookup_requested.emit(text)
+
+    def update_search_error(self, text):
+        too_long = len(text) > MAX_LOOKUP_LENGTH
+        self.go.setEnabled(not too_long)
+        if self.search_error.isHidden() == too_long:
+            self.search_error.setVisible(too_long)
+            self.resize_to_content()
 
     def show_input(self, visible=True):
         self.search_bar.setVisible(visible)
@@ -335,7 +359,7 @@ class Popup(QFrame):
         self.source.setText("正在查询…")
         word_count = len(text.split())
         sentence_like = word_count >= 3 or (word_count == 2 and text.rstrip().endswith((".", "!", "?")))
-        if view == "structure" and sentence_like and len(text.strip()) <= 1800:
+        if view == "structure" and sentence_like and len(text.strip()) <= MAX_LOOKUP_LENGTH:
             profile = self.store.profile()
             source = selection_language(text, profile.target_language, profile.native_language)
             self.result = LookupResult(text.strip(), source_language=source, target_language=source,
@@ -399,7 +423,6 @@ class Popup(QFrame):
             self.source.setText(result.source_provider)
             self.resize_to_content()
             return
-        self.save.setEnabled(True)
         self.chinese.setEnabled(True)
         self.change_entry(0)
         if result.message:
@@ -442,7 +465,7 @@ class Popup(QFrame):
         self.match.setText(details)
         self.match.setVisible(bool(details))
         self.definition.setStyleSheet("")
-        for button in (self.save, self.chinese, self.previous, self.next):
+        for button in (self.chinese, self.previous, self.next):
             button.show()
         self.footer.show()
         example = view.example or ""
@@ -457,7 +480,7 @@ class Popup(QFrame):
         self.previous.setEnabled(index > 0)
         self.next.setEnabled(index + 1 < len(entry.senses))
         self.chinese.setChecked(self.store.get("chinese_assistance", view.show_native))
-        self.save.setText("＋")
+        self.refresh_save_actions()
         self.render_hint()
         self.render_more()
 
@@ -586,7 +609,10 @@ class Popup(QFrame):
         if offset >= 0 and (len(tokens) >= 2 or len(cjk) >= 2):
             self.trail.clear()
             self._source_link_return = None
+            self._source_note_page = None
+            self._fragment_note = None
             self.inline_gloss.hide()
+            self.refresh_save_actions()
             self.fragment_text.hide()
             self._selected_span = (offset, offset + len(chosen))
             self._fragment_pending = True
@@ -597,15 +623,32 @@ class Popup(QFrame):
         self.show_fragment_translations(((span, translation),))
 
     def show_fragment_translations(self, results):
+        results = tuple(results)
         self._fragment_pending = False
+        self._fragment_note = None
+        self._source_note_page = None
+        self.trail.clear()
         self.inline_gloss.hide()
+        if len(results) == 1 and self.result.kind == "sentence":
+            requested, result = results[0]
+            definition = result if isinstance(result, str) else result.definition
+            span = requested if isinstance(result, str) else result.span
+            source = self.result.source_text
+            if definition and span and 0 <= span[0] < span[1] <= len(source):
+                start, end = span
+                origin = "" if isinstance(result, str) else result.source
+                self._fragment_note = ReadingNote(source, start, end, definition, origin)
+                widget, _ = self._text_regions.get("source", (None, ""))
+                if widget is not None and self._selected_span != (start, end):
+                    widget.setSelection(0, 0)
+                self._selected_span = (start, end)
         if self._selected_span and "source" in self._text_regions:
             widget, source = self._text_regions["source"]
             self.set_linked_text(widget, "source", source)
         self.fragment_text.setText("\n\n".join(
-            translation
-            for (start, end), translation in results))
+            result if isinstance(result, str) else result.display for _, result in results))
         self.fragment_text.show()
+        self.refresh_save_actions()
         self.resize_to_content()
 
     def native_hints(self, term, source, pos=None, fallback=()):
@@ -625,6 +668,7 @@ class Popup(QFrame):
             self._reading_view = (self.reading_view_key(), self.result.view)
         self.update_language_controls()
         self.check_sentence_view(self.result.view)
+        self.structure_notice.hide()
         explanation = self.result.learning_explanation or self.result.english_explanation
         if self.result.view == "structure" and self.result.reading_guide:
             guide = self.result.reading_guide
@@ -635,6 +679,10 @@ class Popup(QFrame):
                 self.set_linked_text(self.definition, "source", self.result.source_text)
             self.source.setText("粗体标主干 · 下划线标连接词" if guide.main_spans else "原文点词 · 主干未标注")
             self.source.setToolTip(guide.limitations)
+            notice = guide.structure_notice
+            if notice:
+                self.structure_notice.setText(notice)
+                self.structure_notice.show()
         elif self.result.view in LEARNING_VIEWS and explanation:
             self.match.setTextFormat(Qt.TextFormat.RichText)
             self.match.setStyleSheet("font-size: 13px")
@@ -786,12 +834,16 @@ class Popup(QFrame):
             return  # A stale link from a replaced definition cannot navigate.
         self.internal_interaction.emit()
         self._fragment_pending = False
+        self._fragment_note = None
         self.fragment_text.hide()
         try:
             source_language = self.region_language(region)
             target_language = self.store.profile().target_language
             if region == "source" and span is not None and self.result.kind == "sentence":
-                entry = self.trail.resolve_in_context(term, text, span, source_language, target_language)
+                guide = self.result.reading_guide
+                pos = dict(guide.word_parts).get(start, "") if guide else ""
+                entry = self.trail.resolve_in_context(term, text, span, source_language, target_language,
+                                                      part_of_speech=pos)
             else:
                 entry = self.trail.resolve(term, source_language, target_language)
         except (OSError, ValueError, RuntimeError):
@@ -805,7 +857,7 @@ class Popup(QFrame):
             self.trail.current.selected_span = span
             self.trail.current.scroll = self.scroll.verticalScrollBar().value()
         else:
-            self._selected_span = span if region == "source" else None
+            self._selected_span = (entry.context_span or span) if region == "source" else None
             self._region_selections.clear()
             if region != "source":
                 self._region_selections[region] = span
@@ -816,7 +868,9 @@ class Popup(QFrame):
                 if (widget is not None and widget.hasFocus() and widget.selectionStart() == position
                         and widget.selectedText() == term):
                     self._source_link_return = (widget, position, self.text_units(term), self.scroll.verticalScrollBar().value())
-        self.trail.open(term, entry, root=region != "gloss")
+        page = self.trail.open(term, entry, root=region != "gloss")
+        if region != "gloss":
+            self._source_note_page = page if region == "source" else None
         self.gloss_context.blockSignals(True)
         self.gloss_context.setChecked(False)
         self.gloss_context.blockSignals(False)
@@ -837,6 +891,7 @@ class Popup(QFrame):
         widget.setVisible(bool(text))
 
     def render_gloss(self):
+        self.refresh_save_actions()
         page = self.trail.current
         if page is None:
             return
@@ -857,13 +912,21 @@ class Popup(QFrame):
         self.gloss_definition.setText(self.linked_text(page.definition, "gloss", page.selected_span) if entry.found else page.definition)
         hints = self.native_hints(entry.key, entry.source_language, sense.part_of_speech if sense else None, entry.chinese_hints)
         recommended = entry.recommended_index is not None and page.sense_index == entry.recommended_index
-        contextual_chinese = entry.context_chinese if recommended and self.store.profile().native_language == "zh" else ""
+        candidates = bool(entry.context_span and entry.context_chinese and not entry.senses)
+        contextual_chinese = entry.context_chinese if (
+            (recommended or candidates) and self.store.profile().native_language == "zh"
+        ) else ""
         hint = "\n".join(hints)
         if entry.context_reason and not contextual_chinese and hint:
             hint = "词典候选释义\n" + hint
         self.gloss_hint.setText(contextual_chinese or hint or "暂无离线" + language_name(self.store.profile().native_language) + "释义。")
         self.gloss_hint.setVisible(self.chinese.isChecked())
-        self.gloss_hint.setToolTip("与当前推荐义项对应" if contextual_chinese else "当前词的母语词典释义，可能包含多个义项。")
+        if contextual_chinese and recommended:
+            self.gloss_hint.setToolTip("与当前推荐义项对应")
+        elif contextual_chinese:
+            self.gloss_hint.setToolTip("可能的用法，请结合原句判断。")
+        else:
+            self.gloss_hint.setToolTip("当前词的母语词典释义，可能包含多个义项。")
         self.gloss_context.setVisible(recommended and bool(entry.context_reason))
         self.gloss_reason.setText(entry.context_reason)
         self.gloss_reason.setVisible(bool(entry.context_reason) and recommended and self.gloss_context.isChecked())
@@ -917,6 +980,8 @@ class Popup(QFrame):
         self.internal_interaction.emit()
         return_link, self._source_link_return = self._source_link_return, None
         self._fragment_pending = False
+        self._fragment_note = None
+        self._source_note_page = None
         self._selected_span = None
         self._region_selections.clear()
         self.trail.clear()
@@ -933,17 +998,74 @@ class Popup(QFrame):
             widget.setSelection(position, length)
             self.scroll.verticalScrollBar().setValue(scroll)
 
-    def save_current(self):
-        if not self.presentation or not self.save.isEnabled():
+    def save_target(self):
+        page = self.trail.current
+        if page is not None:
+            entry = page.active_entry
+            if entry.found and entry.senses:
+                return entry.headword or entry.key, entry.senses[page.sense_index]
+        elif self.presentation is not None:
+            return self.presentation.entry.headword, self.presentation.primary
+        return None
+
+    def reading_note_target(self, vocabulary_sense):
+        if self._fragment_note is not None:
+            return self._fragment_note
+        page = self.trail.current
+        if vocabulary_sense is None or page is None or page is not self._source_note_page or not self._selected_span:
+            return None
+        start, end = self._selected_span
+        _, sense = vocabulary_sense
+        entry = page.active_entry
+        hint = (entry.context_chinese if entry.recommended_index == page.sense_index and
+                self.store.profile().native_language == "zh" else "")
+        definition = "\n".join(filter(None, (sense.definition, hint)))
+        return ReadingNote(self.result.source_text, start, end, definition, sense.source)
+
+    def refresh_save_actions(self):
+        if self.status.text() == SAVE_ERROR_MESSAGE:
+            self.status.clear()
+            self.status.hide()
+            self.resize_to_content()
+        target = self.save_target()
+        note = self.reading_note_target(target)
+        button = self.gloss_save if self.trail.current is not None else self.save
+        for control in (self.save, self.gloss_save):
+            active = control is button and (target is not None or note is not None)
+            control.setEnabled(active)
+            control.setVisible(active)
+        if target is None and note is None:
             return
         try:
-            self.store.save_word(self.presentation.entry, self.presentation.primary)
-            self.save.setText("✓")
-            self.save.setToolTip("已保存当前义项")
+            saved = self.store.has_reading_note(note) if note else self.store.has_saved_sense(target[0], target[1].id)
+        except sqlite3.Error:
+            saved = False
+        action = "已保存" if saved else "保存"
+        if note:
+            term = button.fontMetrics().elidedText(note.term, Qt.TextElideMode.ElideRight, 190)
+            tooltip = f"{action}「{term}」及原句到本机 · Ctrl+S"
+        else:
+            tooltip = f"{action} {target[0]} 的当前义项 · Ctrl+S"
+        button.setText("✓" if saved else "＋")
+        button.setToolTip(tooltip)
+        button.setAccessibleName(tooltip)
+
+    def save_current(self):
+        target = self.save_target()
+        note = self.reading_note_target(target)
+        if target is None and note is None:
+            return
+        try:
+            if note:
+                self.store.save_reading_note(note, target)
+            else:
+                self.store.save_sense(*target)
         except Exception:
-            self.status.setText("保存失败，请检查用户数据目录。")
+            self.status.setText(SAVE_ERROR_MESSAGE)
             self.status.show()
             self.resize_to_content()
+            return
+        self.refresh_save_actions()
 
     def open_menu(self, point=None):
         menu = QMenu(self)

@@ -5,9 +5,13 @@ import json
 from pathlib import Path
 import re
 import sqlite3
+import sys
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from lingolite.learner_quality import revise_learner_fields
+
 ARCHIVE = "simplewiktionary-20261002.jsonl.gz"
 SHA256 = "ddcd73f43d23daff9c38510e8f7a63c5a7262dc962f7cce85f105da4c418e79f"
 POS = {"noun": "n", "verb": "v", "adj": "a", "adv": "r"}
@@ -62,11 +66,12 @@ def build():
                     continue
                 examples = [ex["text"] for ex in sense.get("examples", []) if ex.get("text") and not ex.get("ref")]
                 synonyms = [s["word"] for s in sense.get("synonyms", []) if s.get("word")]
+                definition, examples, synonyms = revise_learner_fields(term, " ".join(glosses), examples, synonyms)
                 modal = "modal" in sense.get("raw_tags", []) or "Modal auxiliary verbs" in sense.get("categories", [])
                 priority = 0 if pos in FUNCTION_POS or modal else 1
                 url = "https://simple.wiktionary.org/wiki/" + quote(item["word"].replace(" ", "_"), safe="")
                 db.execute("INSERT INTO entries(term,pos,definition,examples,synonyms,rank,priority,source_url) VALUES(?,?,?,?,?,?,?,?)",
-                    (term, POS.get(pos, pos), " ".join(glosses), json.dumps(examples), json.dumps(synonyms), rank, priority, url))
+                    (term, POS.get(pos, pos), definition, json.dumps(examples), json.dumps(synonyms), rank, priority, url))
     db.commit()
     counts = {"headwords": db.execute("SELECT count(DISTINCT term) FROM entries").fetchone()[0],
               "senses": db.execute("SELECT count(*) FROM entries").fetchone()[0],
@@ -79,7 +84,7 @@ def build():
             "source": "https://kaikki.org/simplewiktionary/rawdata.html",
             "archive_url": "https://kaikki.org/simplewiktionary/raw-wiktextract-data.jsonl.gz",
             "archive": ARCHIVE, "sha256": SHA256,
-            "transformation": "English-only plain glosses and unattributed examples; indexed explicit inflections; omit inflection-only pages and affixes; retain per-entry source links.", **counts}
+            "transformation": "English-only plain glosses and unattributed examples; indexed explicit inflections; omit inflection-only pages and affixes; retain per-entry source links; correct the vandalized rule sense and wording in local, model, policy and progress.", **counts}
     return info
 
 

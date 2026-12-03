@@ -32,7 +32,7 @@ def main(argv=None) -> int:
     parser.add_argument("--exit-after-ms", type=int, help="Bounded local native smoke test")
     args = parser.parse_args(argv)
     from .dictionary import OfflineDictionary
-    from .models import LookupResult
+    from .models import FragmentTranslation, LookupResult
     from .sentences import LookupService, OfflineSentenceTranslator, PROJECT_MODELS, SentenceRequest
     if args.cli is not None:
         from dataclasses import asdict
@@ -125,10 +125,10 @@ def main(argv=None) -> int:
             for start, end in self.spans:
                 text = self.result.source_text[start:end]
                 try:
-                    translated = provider.translate_fragment(text, self.result.source_language, self.target,
-                                                            self.result.source_text, (start, end))
+                    translated = provider.translate_fragment_result(text, self.result.source_language, self.target,
+                                                                   self.result.source_text, (start, end))
                 except Exception:
-                    translated = "离线片段翻译失败，请检查本地模型。"
+                    translated = FragmentTranslation("离线片段翻译失败，请检查本地模型。")
                 results.append(((start, end), translated))
             self.signals.fragments.emit(self.ticket, results)
 
@@ -434,6 +434,7 @@ def main(argv=None) -> int:
             dialog.lookup_requested.connect(self.lookup)
             dialog.exec()
             self.dialog_open = False
+            popup.refresh_save_actions()
             popup.open_near_cursor(interactive=True)
 
     controller = Controller()

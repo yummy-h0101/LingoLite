@@ -2,6 +2,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QColor, QTextCharFormat, QTextCursor
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout, QHBoxLayout, QHeaderView, QLineEdit, QMessageBox, QPushButton, QScrollArea, QSlider, QTableWidget, QTableWidgetItem, QTextBrowser, QVBoxLayout, QWidget)
 from .dictionary import DATA_DIR
 from .storage import UserStore
@@ -245,15 +246,36 @@ class VocabularyDialog(QDialog):
         self.summary = label("", "muted")
         layout.addWidget(self.summary)
         self.table = QTableWidget(0, 3)
-        self.table.setHorizontalHeaderLabels(["单词 / 短语", "词典释义", "保存时间"])
+        self.table.setHorizontalHeaderLabels(["单词 / 短语", "词典释义 / 复习", "保存时间"])
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.cellDoubleClicked.connect(self.lookup)
+        self.table.currentCellChanged.connect(self.show_review)
         layout.addWidget(self.table)
+
+        self.review = QWidget()
+        review_layout = QVBoxLayout(self.review)
+        review_layout.setContentsMargins(0, 0, 0, 0)
+        review_layout.addWidget(label("读一下原句，回想高亮部分的意思。", "muted"))
+        self.review_original = QTextBrowser()
+        self.review_original.setAccessibleName("复习原句")
+        self.review_original.setFixedHeight(92)
+        review_layout.addWidget(self.review_original)
+        self.reveal_answer = QPushButton("显示释义")
+        self.reveal_answer.setCheckable(True)
+        self.reveal_answer.toggled.connect(self.toggle_review_answer)
+        review_layout.addWidget(self.reveal_answer, 0, Qt.AlignmentFlag.AlignLeft)
+        self.review_answer = label("", "definition")
+        self.review_answer.setTextFormat(Qt.TextFormat.PlainText)
+        review_layout.addWidget(self.review_answer)
+        layout.addWidget(self.review)
+
         actions = QHBoxLayout()
-        for text, callback in (("查询所选", self.lookup), ("移除所选", self.remove),
-                               ("导出 JSON", self.export), ("清除全部学习数据", self.clear)):
+        self.lookup_button = QPushButton("查询所选")
+        self.lookup_button.clicked.connect(self.lookup)
+        actions.addWidget(self.lookup_button)
+        for text, callback in (("移除所选", self.remove), ("导出 JSON", self.export), ("清除全部学习数据", self.clear)):
             button = QPushButton(text)
             button.clicked.connect(callback)
             actions.addWidget(button)
@@ -261,17 +283,58 @@ class VocabularyDialog(QDialog):
         self.reload()
 
     def reload(self):
-        self.rows = self.store.vocabulary()
+        words = self.store.vocabulary()
+        notes = self.store.reading_notes()
+        self.rows = sorted([*words, *notes], key=lambda row: row["saved_at"], reverse=True)
+        self.table.blockSignals(True)
         self.table.setRowCount(len(self.rows))
         for i, row in enumerate(self.rows):
-            for col, key in enumerate(("term", "definition", "saved_at")):
-                self.table.setItem(i, col, QTableWidgetItem(row[key]))
+            definition = "原句复习" if "source_text" in row else row["definition"]
+            for column, text in enumerate((row["term"], definition, row["saved_at"])):
+                self.table.setItem(i, column, QTableWidgetItem(text))
+        if self.rows:
+            self.table.selectRow(0)
+        self.table.blockSignals(False)
         self.table.resizeRowsToContents()
-        self.summary.setText(f"{len(self.rows)} 个已保存义项 · 双击查词 · 所有数据仅保存在本机")
+        self.summary.setText(f"{len(words)} 个义项 · {len(notes)} 条原句复习 · 数据保存在本机")
+        self.show_review()
+
+    def show_review(self, *_):
+        index = self.table.currentRow()
+        row = self.rows[index] if 0 <= index < len(self.rows) else {}
+        has_note = "source_text" in row
+        self.lookup_button.setEnabled(bool(row) and not has_note)
+        self.review.setVisible(has_note)
+        self.reveal_answer.setChecked(False)
+        self.review_answer.hide()
+        if not has_note:
+            self.review_original.clear()
+            self.review_answer.clear()
+            return
+        text = row["source_text"]
+        self.review_original.setPlainText(text)
+        cursor = self.review_original.textCursor()
+        positions = [len(text[:offset].replace("\r\n", "\n").encode("utf-16-le")) // 2
+                     for offset in (row["start"], row["end"])]
+        cursor.setPosition(positions[0])
+        cursor.setPosition(positions[1], QTextCursor.MoveMode.KeepAnchor)
+        highlight = QTextCharFormat()
+        highlight.setBackground(QColor("#cfe2ff"))
+        highlight.setForeground(QColor("#174ea6"))
+        cursor.mergeCharFormat(highlight)
+        cursor.clearSelection()
+        self.review_original.setTextCursor(cursor)
+        self.review_original.ensureCursorVisible()
+        self.review_answer.setText(row["definition"])
+        self.review_answer.setToolTip(row["source"])
+
+    def toggle_review_answer(self, visible):
+        self.reveal_answer.setText("收起释义" if visible else "显示释义")
+        self.review_answer.setVisible(visible)
 
     def lookup(self, *_):
         row = self.table.currentRow()
-        if row >= 0:
+        if row >= 0 and "source_text" not in self.rows[row]:
             self.lookup_requested.emit(self.rows[row]["term"])
             self.accept()
 
@@ -279,11 +342,14 @@ class VocabularyDialog(QDialog):
         selected = sorted({index.row() for index in self.table.selectedIndexes()}, reverse=True)
         for index in selected:
             row = self.rows[index]
-            self.store.remove_word(row["term"], row["sense_id"])
+            if "source_text" in row:
+                self.store.remove_reading_note(row["source_text"], row["start"], row["end"])
+            else:
+                self.store.remove_word(row["term"], row["sense_id"])
         self.reload()
 
     def export(self):
-        path, _ = QFileDialog.getSaveFileName(self, "导出学习数据", "lingolite-vocabulary.json", "JSON (*.json)")
+        path, _ = QFileDialog.getSaveFileName(self, "导出学习数据（含已收藏的原句）", "lingolite-vocabulary.json", "JSON (*.json)")
         if path:
             try:
                 self.store.export(Path(path))
@@ -292,7 +358,7 @@ class VocabularyDialog(QDialog):
                 self.summary.setText("导出失败，请检查目标位置是否可写。")
 
     def clear(self):
-        if QMessageBox.question(self, "清除学习数据", "删除全部生词与查询计数？此操作不可撤销。",
+        if QMessageBox.question(self, "清除学习数据", "删除全部生词、已收藏的原句与查询计数？此操作不可撤销。",
                                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                                 QMessageBox.StandardButton.No) == QMessageBox.StandardButton.Yes:
             self.store.delete_learning_data()

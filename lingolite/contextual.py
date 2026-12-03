@@ -10,6 +10,16 @@ class Cue:
     part_of_speech: str = ""
     definition_pattern: str = ""
     fallback_definition: str = ""
+    sense_key: str = ""
+
+
+@dataclass(frozen=True)
+class PhraseMatch:
+    term: str
+    cue: Cue
+    definition: str
+    span: tuple[int, int]
+    certain: bool = True
 
 
 _PULL_UP = r"\bpull[-\u2010\u2011 ]up\s+resistors?\b"
@@ -31,12 +41,96 @@ _DEVICE_SUBJECT = re.compile(
     r"\s+(?:(?:already|can|could|does|do|just|normally|not|should|still|typically|will|would)\s+){0,3}$",
     re.I,
 )
+_NOMINAL_RULE = re.compile(
+    r"\b(?:the|a|an|my|your|his|her|its|our|their|new|old|current|existing|local)\s+$", re.I,
+)
+_UNDERSTANDING_COMPLEMENT = re.compile(
+    r"\b(?:bas(?:e[sd]?|ing)|build(?:s|ing)?|built|depend(?:s|ed|ing)?|"
+    r"rel(?:y|ies|ied|ying)|rest(?:s|ed|ing)?|focus(?:es|ed|ing)?|center(?:s|ed|ing)?|"
+    r"centr(?:e[sd]?|ing)|draw(?:s|ing|n)?|drew|reflect(?:s|ed|ing)?)"
+    r"(?:\s+(?:directly|largely|heavily|entirely|partly|primarily|mainly))?\s+$",
+    re.I,
+)
+_ACCOUNT_FOR = re.compile(r"\baccount(?P<inflection>s|ed|ing)?\s+for\b", re.I)
+_ACCOUNT_NOUN = re.compile(
+    r"\b(?:an?|the|no|my|your|his|her|our|their|new|bank|online|personal|separate)\s+$", re.I,
+)
+_ACCOUNT_DEMONSTRATIVE = re.compile(r"\b(?:this|that)\s+$", re.I)
+_ACCOUNT_AMOUNT = re.compile(
+    r"\s+(?:(?:approximately|roughly|almost|nearly|about|just|over|under|more\s+than|less\s+than|"
+    r"at\s+(?:least|most))\s+){0,2}"
+    r"(?:\d+(?:[.,]\d+)?\s*(?:%|per\s*cent\b)|(?:one|a)\s+half\b|"
+    r"(?:a|one|two|three|four)[\s-]+(?:thirds?|quarters?|fifths?)\b|"
+    r"(?:half|most|the\s+(?:majority|bulk))(?=\s+of\b))",
+    re.I,
+)
+_ACCOUNT_VARIANCE = re.compile(
+    r"\s+of\s+(?:(?:the|this|that|total|observed|overall)\s+)*(?:variance|variation|variability)\b", re.I,
+)
+_ACCOUNT_INABILITY = re.compile(
+    r"\b(?:cannot|can['’]t|could\s+not|couldn['’]t|failed\s+to|unable\s+to|tried\s+to|trying\s+to)\s+$", re.I,
+)
+_ACCOUNT_REASON = re.compile(
+    r"\s+(?:why\b|how\b|(?:(?:the|a|an|this|that)\s+)?"
+    r"(?:sudden|unexpected|unexplained|apparent)\s+"
+    r"(?:drops?|falls?|declines?|rises?|surges?|increases?|decreases?|changes?|discrepanc(?:y|ies)|results?)\b)", re.I,
+)
+_ACCOUNT_EXPLANATION = Cue("后面是需要解释的现象或问题。", "解释……的原因；说明……",
+                           definition_pattern=r"(?:explain|reason).*(?:why|something)", sense_key="explanation")
+_ACCOUNT_SHARE = Cue("后面是部分所占的比例。", "占……；构成……的一部分",
+                     definition_pattern=r"make(?:s)?\s+up|form(?:s)?\s+(?:a|the)\s+part", sense_key="proportion")
+_ACCOUNT_STATISTICS = Cue("后面的比例指统计变异中可被解释的部分。", "可解释……（一定比例的变异）",
+                          definition_pattern=r"explain.*(?:variance|variation)", sense_key="statistical-variation")
+_ACCOUNT_CANDIDATES = Cue("原句线索不足，请按宾语和上下文选择词义。",
+                          "请结合原句选择可能义项。解释原因、占一定比例、把某事纳入考虑，或说明人员下落。")
+_ACCOUNT_NOUN_FRAGMENT = "这里的 account 是名词，可指账户或记录。for 引出相关对象。"
+_PALE_IN_SIGNIFICANCE = re.compile(r"\b(?P<verb>pale[sd]?|paling)\s+in\s+significance\b", re.I)
+_PALE_IMPORTANCE_COMPARISON = re.compile(_PALE_IN_SIGNIFICANCE.pattern + r"(?P<comparison>\s+beside\b)?", re.I)
+_PALE_PARAPHRASES = {
+    "pale": "seem less important",
+    "pales": "seems less important",
+    "paled": "seemed less important",
+    "paling": "seeming less important",
+}
 
 
 def out_of_box_readiness(text):
     return (match for match in _OUT_OF_BOX_READINESS.finditer(text) if _DEVICE_SUBJECT.search(text[:match.start()]))
 
+
+def understanding_as_condition(text, start):
+    return not _UNDERSTANDING_COMPLEMENT.search(text[max(0, start - 52):start])
+
+
+def clarify_relative_importance(text):
+    def paraphrase(match):
+        word = match["verb"]
+        replacement = _PALE_PARAPHRASES[word.lower()]
+        if match["comparison"]:
+            replacement += " compared with"
+        return replacement.capitalize() if word[0].isupper() else replacement
+
+    return _PALE_IMPORTANCE_COMPARISON.sub(paraphrase, text)
+
+
 PHRASES = (
+    ("pale in significance", _PALE_IN_SIGNIFICANCE.pattern,
+     Cue("in significance 指重要程度，整个表达是在比较重要性。", "相形之下显得不那么重要",
+         definition_pattern=r"less\s+(?:important|significant)"),
+     "to seem less important, especially when compared with something else"),
+    ("rule out", r"\brul(?:e[sd]?|ing)\s+(?:(?:it|them|that|this|anything|something)\s+)?out\b(?!\s+of\b)",
+     Cue("rule 和 out 在这里组成动词短语，表示排除一种可能。", "排除（某种可能）",
+         definition_pattern=r"(?:exclude|eliminate|dismiss).*(?:possibilit|consideration)"),
+     "to decide that a possibility cannot be true or does not need to be considered"),
+    ("draw attention to",
+     r"\b(?:draw(?:s|ing|n)?|drew)\s+(?:(?:more|special|particular|close|renewed)\s+)?attention\s+to\b",
+     Cue("attention 是 draw 的宾语，to 引出希望别人注意的内容。", "引起对……的注意",
+         definition_pattern=r"(?:notice|attention)"),
+     "to make people notice or think about something"),
+    ("on the understanding that", r"\bon\s+the\s+understanding\s+that\b",
+     Cue("这个搭配引出双方约定或接受的前提。", "以……为前提；双方约定……",
+         definition_pattern=r"condition|agreement"),
+     "with the agreement that something will happen or a condition will be met"),
     ("pull-up resistor", _PULL_UP, _PULL_UP_CUE,
      "a resistor that connects a signal to a positive supply so it defaults to a high level when nothing else drives it"),
     ("pull-down resistor", _PULL_DOWN, _PULL_DOWN_CUE,
@@ -60,6 +154,19 @@ PHRASES = (
 # Restrict each cue to the immediate neighbors of the selected occurrence.
 # These independently maintained rules also align Chinese with a verified sense.
 WORD_CUES = {
+    "finance": (
+        (r"\b(?:(?:able|unable|need(?:s|ed)?|plan(?:s|ned)?|intend(?:s|ed)?|decid(?:e[sd]?|ing))\s+to"
+         r"|can|could|will|would|must|may|might|should)\s+$", "left",
+         Cue("前面的动词结构要求用 finance 作动词，这里指提供资金。", "资助", "v",
+             r"provide (?:money|funds|financing)|supply with funds",
+             "to provide the money needed for an activity or project")),
+    ),
+    "craft": (
+        (r"\bspontaneity\s+(?:wins?\s+out\s+)?over\s+$", "left",
+         Cue("这里把 craft 和自发发挥相比较，指经过练习和推敲的表达技巧。", "推敲过的表达技巧", "n",
+             r"skill.*(?:work|occupation|profession|job)",
+             "skill developed through practice and careful work")),
+    ),
     "charge": (
         (r"^\s+(?:up\s+)?(?:(?:the|a|this|that|these|those|my|your|his|her|its|our|their)\s+)?"
          r"batter(?:y|ies)\b(?!\s+of\b)", "right",
@@ -107,12 +214,20 @@ COMMON_WORDS = frozenset(("about after again also been before being could does f
                           "through very were when where which while will with would your").split())
 
 
-def phrase_at(text, span, *, exact=False):
+def phrase_at(text, span, *, exact=False, part_of_speech=""):
     start, end = span
     for term, pattern, cue, definition in PHRASES:
         for match in re.finditer(pattern, text, re.I):
             if (match.span() == span if exact else match.start() <= start and end <= match.end()):
                 clicked = text[start:end].casefold()
+                if term == "rule out":
+                    leading = text[max(0, match.start() - 36):match.start()]
+                    if (_NOMINAL_RULE.search(leading)
+                            or (match.group().casefold().startswith("rule ") and re.search(r"\b(?:this|that)\s+$", leading, re.I))
+                            or (start == match.start() and clicked.startswith("rul") and part_of_speech == "n")):
+                        continue
+                if term == "on the understanding that" and not understanding_as_condition(text, match.start()):
+                    continue
                 if term in {"pull-up resistor", "pull-down resistor"} and re.fullmatch(r"resistors?", clicked):
                     continue
                 if term == "draw current" and clicked == "current":
@@ -130,7 +245,41 @@ def phrase_at(text, span, *, exact=False):
                     r"\b(?:floor|bowl|kitchen|pot|counter|bag|plate|cook\w+)\b", text, re.I
                 ):
                     continue
-                return term, cue, definition
+                return PhraseMatch(term, cue, definition, match.span())
+    return account_for_at(text, span, exact, part_of_speech)
+
+
+def account_for_at(text, span, exact, part_of_speech):
+    start, end = span
+    for match in _ACCOUNT_FOR.finditer(text):
+        begin, finish = match.span()
+        if not (span == match.span() if exact else begin <= start < end <= finish):
+            continue
+        left = text[max(0, begin - 30):begin]
+        if _ACCOUNT_NOUN.search(left) or (not match["inflection"] and _ACCOUNT_DEMONSTRATIVE.search(left)):
+            if exact:
+                cue = Cue("account 前有限定词，表明它是名词。", _ACCOUNT_NOUN_FRAGMENT)
+                return PhraseMatch("account", cue, "", match.span())
+            continue
+        right = text[finish:finish + 95]
+        if amount := _ACCOUNT_AMOUNT.match(right):
+            if _ACCOUNT_VARIANCE.match(right, amount.end()):
+                return PhraseMatch("account for", _ACCOUNT_STATISTICS,
+                                   "to explain a measured share of the variation in an outcome", match.span())
+            if not _ACCOUNT_INABILITY.search(left):
+                return PhraseMatch("account for", _ACCOUNT_SHARE,
+                                   "to make up a stated share or part of a total", match.span())
+        if _ACCOUNT_REASON.match(right):
+            return PhraseMatch("account for", _ACCOUNT_EXPLANATION,
+                               "to explain why something happened or exists", match.span())
+        if begin == start and part_of_speech == "n":
+            continue
+        return PhraseMatch(
+            "account for", _ACCOUNT_CANDIDATES,
+            "Possible meanings include explaining a result, making up part of a total, taking something into "
+            "consideration, or knowing where everyone is. Choose using the surrounding sentence.",
+            match.span(), certain=False,
+        )
     return None
 
 
@@ -151,8 +300,8 @@ def fragment_cue(text, span):
                 return expression, "代码里的一个错误" if determiner else "代码中的错误"
     match = phrase_at(text, span, exact=True)
     if match:
-        meaning = match[1].chinese
-        if match[0] == "draw current":
+        meaning = match.cue.chinese
+        if match.term == "draw current":
             for qualifier, chinese in (("less", "更少的"), ("more", "更多的"), ("some", "一些"),
                                        ("enough", "足够的"), ("significant", "相当大的")):
                 if re.search(rf"\b{qualifier}\b", text[start:end], re.I):

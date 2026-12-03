@@ -22,9 +22,12 @@ from unicodedata import normalize as unicode_normalize
 
 from .contextual import electrical_term_spans, out_of_box_readiness
 from .dictionary import DATA_DIR, OfflineDictionary, normalize
-from .languages import cjk_label_spans
-from .models import Capability, Clause, GlossaryItem, LookupResult, ReadingGuide
+from .languages import MAX_LOOKUP_LENGTH, cjk_label_spans
+from .models import Capability, Clause, FragmentTranslation, GlossaryItem, LookupResult, ReadingGuide
 from .paths import application_directory
+from .reading_syntax import reading_connectors, reading_spans, reading_word_parts
+from .reading_translation import (clarify_unmasked_reading_english, prepare_reading_english, reading_fragment_hint,
+                                  reading_modal_fragment, reading_term_spans, reading_translation_issues)
 
 PROJECT_MODELS = application_directory() / "models"
 _HEX_LITERAL = re.compile(r"(?<![A-Za-z0-9_])0x[0-9a-f]+(?![A-Za-z0-9_])", re.I)
@@ -46,6 +49,124 @@ _ELECTRICAL_DRAW = re.compile(
 )
 _CONSUME = {"draw": "consume", "draws": "consumes", "drawing": "consuming",
             "drew": "consumed", "drawn": "consumed"}
+_POWER_OFF = re.compile(
+    r"\b(?:power(?:\s+supply)?\s+"
+    r"(?:(?:must|should|can|may|will|shall|would|could|needs?\s+to|has\s+to|have\s+to)\s+)?"
+    r"(?P<not_remain>not\s+)?(?:remain|remains|stay|stays)\s+|"
+    r"(?P<not_keep>\b(?:do not|don['’]t|never)\s+)?keep\s+(?:the\s+)?power(?:\s+supply)?\s+)"
+    r"(?P<state>(?:(?:switched|turned|powered)\s+)?off)\b"
+    r"(?=\s*(?:$|[.,;:!?)]|\b(?:until|before|after|when|while|during|throughout|for|if|unless|and|or|but)\b))",
+    re.I,
+)
+_NOT_NEGATED = r"(?<![不勿未别])(?<!不能)(?<!不得)(?<!不要)(?<!不应)(?<!无需)(?<!禁止)"
+_OFF_ACTION = _NOT_NEGATED + r"(?:关闭|关掉|关断|关着|断开|切断|停用|断电)"
+_POWER_STATE_PREFIX = (
+    r"(?:电源|供电)(?:(?:在)?[^,，。；;!?！？\n]{1,10}(?:前|期间))?"
+    r"(?:\s|必须|需要|应当|应该|一直|始终|保持|处于|仍然|请|应|须|要|需|被)*"
+)
+_POWER_OFF_IN_CHINESE = re.compile(
+    rf"{_POWER_STATE_PREFIX}{_OFF_ACTION}"
+    rf"|{_OFF_ACTION}(?:\s|了|该|主|的|设备)*(?:电源|供电)"
+    rf"|{_NOT_NEGATED}(?:保持|持续|一直|必须|应当|请)\s*(?:断电|不通电)"
+    r"|(?:勿|不得|不要|禁止|不能|别)\s*(?:接通|打开|开启|恢复)\s*(?:电源|供电)"
+    r"|(?:电源|供电)\s*(?:不得|勿|不能|不要|别)\s*(?:接通|打开|开启|恢复)"
+)
+_POWER_ON_IN_CHINESE = re.compile(
+    rf"{_POWER_STATE_PREFIX}{_NOT_NEGATED}(?:开启|打开|接通|通电|启动|运行)"
+    rf"|{_NOT_NEGATED}(?:接通|开启|打开|恢复)\s*(?:电源|供电)"
+)
+_WIRE_COLORS = {
+    "red": "红", "black": "黑", "white": "白", "blue": "蓝", "green": "绿",
+    "yellow": "黄", "brown": "棕", "orange": "橙", "gray": "灰", "grey": "灰",
+}
+_WIRING_ACTION = r"connect|reconnect|attach|disconnect|detach"
+_WIRE_REFERENCE = (
+    rf"\b(?:(?:the|a|an)\s+)?(?:(?P<color>{'|'.join(_WIRE_COLORS)})\s+)?"
+    r"(?:wire(?![\s\u2010\u2011-]+service\b)|cable(?![\s\u2010\u2011-]+(?:cars?|railway|trams?|network|service)\b)"
+    r"|lead(?![\s\u2010\u2011-]+singer\b))\b"
+)
+_TERMINAL_NUMBER = r"(?:[A-Za-z]{1,8}[-_]?)?\d+[A-Za-z]?"
+_TERMINAL_REFERENCE = (
+    rf"\b(?:the\s+)?(?P<terminal>terminal\s+(?P<number>{_TERMINAL_NUMBER}))\b(?![.-][A-Za-z0-9])"
+)
+_WIRING_PREPOSITION = r"\s+(?:to|from)\s+"
+_PASSIVE_WIRING_ACTION = (
+    r"\s+(?:is|are|was|were|(?:must|should|may|can|will|shall)\s+(?:not\s+)?be)"
+    r"\s+(?:not\s+)?(?:connected|reconnected|attached|disconnected|detached)"
+)
+_WIRE_TERMINAL = re.compile(
+    rf"\b(?:(?P<action>{_WIRING_ACTION})\s+)?{_WIRE_REFERENCE}{_WIRING_PREPOSITION}{_TERMINAL_REFERENCE}", re.I,
+)
+_OTHER_WIRE_TERMINAL_ORDERS = (
+    re.compile(rf"{_WIRE_REFERENCE}{_PASSIVE_WIRING_ACTION}{_WIRING_PREPOSITION}{_TERMINAL_REFERENCE}", re.I),
+    re.compile(rf"{_TERMINAL_REFERENCE}{_PASSIVE_WIRING_ACTION}{_WIRING_PREPOSITION}{_WIRE_REFERENCE}", re.I),
+    re.compile(rf"\b(?:{_WIRING_ACTION})\s+{_TERMINAL_REFERENCE}{_WIRING_PREPOSITION}{_WIRE_REFERENCE}", re.I),
+)
+_WIRE_IN_CHINESE = r"(?:色(?:的)?)?(?:电线|导线|电缆|引线|线)"
+_COLORED_WIRE_IN_CHINESE = rf"([{''.join(sorted(set(_WIRE_COLORS.values())))}]){_WIRE_IN_CHINESE}"
+_TERMINAL_LABEL_IN_CHINESE = (
+    r"端子\s*({number})(?![A-Za-z0-9_]|[.-][A-Za-z0-9])"
+    r"|(?<![A-Za-z0-9_.-])({number})\s*(?:号|#)?\s*(?:接线)?端子"
+)
+
+
+def _wiring_terminals(text):
+    previous_end = None
+    for match in _WIRE_TERMINAL.finditer(text):
+        if match["action"] or (previous_end is not None and re.fullmatch(
+            r"\s*,?\s*(?:and|or)\s+|\s*,\s*", text[previous_end:match.start()], re.I,
+        )):
+            yield match
+            previous_end = match.end()
+    for pattern in _OTHER_WIRE_TERMINAL_ORDERS:
+        yield from pattern.finditer(text)
+
+
+def _clarify_device_instructions(text):
+    for match in reversed(list(_wiring_terminals(text))):
+        # With masked terminal labels, "attach" keeps the wire as the object of the command.
+        action = match.groupdict().get("action")
+        if action and action.casefold() == "connect":
+            start, end = match.span("action")
+            text = text[:start] + ("Attach" if action[0].isupper() else "attach") + text[end:]
+    for match in reversed(list(_POWER_OFF.finditer(text))):
+        start, end = match.span("state")
+        if match["state"].lower().split()[0] not in ("switched", "turned"):
+            text = text[:start] + "switched off" + text[end:]
+    return text
+
+
+def _wiring_terminal_preserved(match, translated, parallel_pairs):
+    number = re.escape(match["number"])
+    label = "(?:" + _TERMINAL_LABEL_IN_CHINESE.format(number=number) + ")"
+    if not match["color"]:
+        return re.search(label, translated) is not None
+    color = _WIRE_COLORS[match["color"].casefold()]
+    if (color, match["number"]) in parallel_pairs:
+        return True
+    wire = color + _WIRE_IN_CHINESE
+    gap = rf"(?:(?!端子|{_COLORED_WIRE_IN_CHINESE})[^,，。；;.!?！？\n]){{0,12}}?"
+    modifier = r"(?:(?:不得|不能|必须|应该|应当|尚未|没有|未|不|须|需|应|被)\s*)*"
+    return re.search(
+        rf"{wire}{gap}{label}|{label}\s*{modifier}(?:(?:连接|接|连)(?:至|到|上)?|与)\s*{wire}", translated,
+    ) is not None
+
+
+def _parallel_wiring_pairs(translated):
+    for clause in re.split(r"[,，。；;.!?！？\n]", translated):
+        if "分别" not in clause:
+            continue
+        colors = re.findall(_COLORED_WIRE_IN_CHINESE, clause)
+        numbers = [after or before for after, before in
+                   re.findall(_TERMINAL_LABEL_IN_CHINESE.format(number=_TERMINAL_NUMBER), clause)]
+        if len(colors) == len(numbers) >= 2:
+            yield from zip(colors, numbers)
+
+
+def _power_off_preserved(translated):
+    power_off = _POWER_OFF_IN_CHINESE.search(translated)
+    power_on = _POWER_ON_IN_CHINESE.search(translated)
+    return power_off is not None and (power_on is None or power_off.start() < power_on.start())
 
 
 def _prepare_technical_english(text):
@@ -74,7 +195,9 @@ def _mask_literals(text):
     identifiers = [match.span(1 if match.group(1) else 2) for match in _TECHNICAL_ID.finditer(text)]
     originals = [(start, end, text[start:end]) for start, end in identifiers + [match.span() for match in hex_matches]]
     pressure = [(match.start(), match.end(), match.group()) for match in _PSI_QUANTITY.finditer(text)]
-    for start, end, value in (*pressure, *originals, *electrical_term_spans(text)):
+    terminals = [(*match.span("terminal"), f"端子 {match['number']}") for match in _wiring_terminals(text)]
+    # A terminal label such as TB1 is already protected by the larger wiring span.
+    for start, end, value in (*terminals, *pressure, *originals, *electrical_term_spans(text), *reading_term_spans(text)):
         if not any(start < right and end > left for left, right, _ in spans):
             spans.append((start, end, value))
     # Use short hex values as anchors. Check that each anchor survives
@@ -248,12 +371,13 @@ class OfflineSentenceTranslator:
                     for batch in batches]
 
         if source == "en" and target == "zh":
+            pieces = [_clarify_device_instructions(prepare_reading_english(part)) for part in pieces]
             masked = [_mask_literals(part) for part in pieces]
             values = [_restore_literals(value, replacements) for value, (_, replacements)
                       in zip(decode([_prepare_technical_english(part) for part, _ in masked]), masked)]
             retry = [index for index, value in enumerate(values) if value is None]
             if retry:
-                originals = [_prepare_technical_english(pieces[index]) for index in retry]
+                originals = [_prepare_technical_english(clarify_unmasked_reading_english(pieces[index])) for index in retry]
                 for index, value in zip(retry, decode(originals)):
                     values[index] = value
         else:
@@ -308,22 +432,16 @@ class DictionaryReadingGuide:
         return self._parser
 
     def structure(self, text):
-        main = []
-        connectors = tuple(match.span() for match in re.finditer(
-            r"\b(?:even though|even if|even as|so that|as long as|whereas|since|" +
-            "|".join(CONNECTORS) + r")\b", text, re.I))
-        parser = self._load_parser()
-        if parser is not None:
+        connectors = reading_connectors(text)
+        main, parts = (), ()
+        notice = "未安装英文句法模型，仍可点词。"
+        if (parser := self._load_parser()) is not None:
             doc = parser(text)
-            for sentence in doc.sents:
-                root = sentence.root
-                if root.pos_ not in {"VERB", "AUX"}:
-                    continue
-                main.extend((token.idx, token.idx + len(token)) for token in root.children
-                            if token.dep_ in {"nsubj", "nsubjpass", "aux", "auxpass", "neg", "dobj", "attr", "acomp"})
-                main.append((root.idx, root.idx + len(root)))
-        return ReadingGuide(main_spans=tuple(main), connector_spans=connectors,
-                            source="离线阅读",
+            main, uncertain = reading_spans(doc)
+            parts = reading_word_parts(doc)
+            notice = "部分结构待核对，仍可点词。" if uncertain and main else "结构待核对，仍可点词。" if uncertain else ""
+        return ReadingGuide(main_spans=main, connector_spans=connectors, word_parts=parts,
+                            source="离线阅读", structure_notice=notice,
                             limitations="高亮供阅读参考，可点词或拖选短语。")
 
     def explain(self, text: str) -> ReadingGuide:
@@ -435,19 +553,30 @@ def translation_warning(source, translated, source_language="en"):
         issues.append("量值与单位 " + ", ".join(dict.fromkeys(changed_units)))
     if missing_ids:
         issues.append("标识符 " + ", ".join(missing_ids))
+    polarity_source, polarity_translation = source, translated
     if source_language == "en":
+        reading_issues, polarity_source, polarity_translation = reading_translation_issues(source, translated)
+        issues.extend(reading_issues)
         missing_labels = [label for _, _, label in cjk_label_spans(source) if label not in translated]
         if missing_labels:
             issues.append("界面标签 " + ", ".join(dict.fromkeys(missing_labels)))
         missing_terms = {value for _, _, value in electrical_term_spans(source) if value not in translated}
+        wiring = list(_wiring_terminals(source))
+        if wiring:
+            parallel_pairs = set(_parallel_wiring_pairs(translated))
+            missing_terms.update(f"端子 {match['number']}" for match in wiring
+                                 if not _wiring_terminal_preserved(match, translated, parallel_pairs))
         if missing_terms:
             issues.append("术语 " + ", ".join(sorted(missing_terms)))
+        if (any(not (match["not_remain"] or match["not_keep"]) for match in _POWER_OFF.finditer(source))
+                and not _power_off_preserved(translated)):
+            issues.append("电源关闭状态")
         if _ELECTRICAL_DRAW.search(source) and not re.search(
             r"消耗|耗[电流]|用电|吸取|吸收|抽取|取用|(?:通过|流经).{0,12}电流", translated
         ):
             issues.append("取电含义")
-    if re.search(r"\b(?:not|never|no(?!\.)|without)\b|n['’]t\b", source, re.I) and not re.search(
-        r"[不无未没勿非禁零]|不得|切勿", translated
+    if re.search(r"\b(?:not|never|no(?!\.)|without)\b|n['’]t\b", polarity_source, re.I) and not re.search(
+        r"[不无未没勿非禁零]|不得|切勿", polarity_translation
     ):
         issues.append("否定关系")
     if re.search(r"\b(?:unless|only if|provided that|if and only if)\b", source, re.I) and not re.search(
@@ -502,8 +631,8 @@ class LookupService:
         source = selection_language(text, learning_language, native_language)
         learning_view = sentence_view in LEARNING_VIEWS | GUIDED_VIEWS
         target = learning_language if learning_view else native_language
-        if not text or len(text) > 1800:
-            return LookupResult(text, message="请选择 1800 字以内的单词、短语或句子。",
+        if not text or len(text) > MAX_LOOKUP_LENGTH:
+            return LookupResult(text, message=f"请选择 {MAX_LOOKUP_LENGTH} 字以内的单词、短语或句子。",
                                 source_language=source, target_language=target)
         lookup = getattr(self.dictionary, "lookup_languages", None)
         if lookup:
@@ -533,7 +662,8 @@ class LookupService:
         learning_view = view in LEARNING_VIEWS | GUIDED_VIEWS
         if view in GUIDED_VIEWS:
             guide = self.guide.structure(text) if source == "en" else ReadingGuide(
-                fragment_spans=((0, len(text)),), source="离线阅读", limitations="目前主干标注支持英文。")
+                fragment_spans=((0, len(text)),), source="离线阅读", limitations="目前主干标注支持英文。",
+                structure_notice="目前主干标注支持英文，仍可点词。")
             return LookupResult(text, kind="sentence", view=view, source_language=source, target_language=source,
                                 reading_guide=guide, source_provider=guide.source,
                                 available_capabilities=frozenset({Capability.READING_GUIDE}))
@@ -570,31 +700,59 @@ class LookupService:
                     available_capabilities=frozenset())
 
     def translate_fragment(self, text, source, target, context=None, span=None):
+        return self.translate_fragment_result(text, source, target, context, span).display
+
+    def translate_fragment_result(self, text, source, target, context=None, span=None):
         if source == target:
-            return "所选片段与母语相同。"
+            return FragmentTranslation("所选片段与母语相同。")
         from .contextual import complete_preposition, fragment_cue
-        expression = text
         valid_span = (context is not None and span is not None and 0 <= span[0] < span[1] <= len(context)
                       and context[span[0]:span[1]] == text)
+        selected = span if valid_span else (0, len(text))
+        original = context if valid_span else text
+        expression = text
+        modal = None
+
+        def fragment_result(definition, attribution, warning=""):
+            if modal and warning:
+                return FragmentTranslation("这段离线译文待核对。请查看原句。\n" + warning)
+            actual_span = selected
+            if expression != text:
+                matches = [match.span() for match in re.finditer(re.escape(expression), original)
+                           if match.start() <= selected[0] and selected[1] <= match.end()]
+                actual_span = matches[0] if len(matches) == 1 else None
+            prefix = "按原句：" + expression + "\n" if expression != text else ""
+            display = prefix + "\n".join(filter(None, (definition, warning)))
+            return FragmentTranslation(display, definition, actual_span if valid_span else None, attribution)
+
         if source == "en" and target == "zh":
-            if match := fragment_cue(context if valid_span else text, span if valid_span else (0, len(text))):
+            if hint := reading_fragment_hint(original, selected):
+                (start, end), meaning = hint
+                expression = original[start:end]
+                return fragment_result(meaning, "离线阅读提示")
+            if match := fragment_cue(original, selected):
                 expression, meaning = match
-                return ("按原句：" + expression + "\n" if expression != text else "") + meaning
-        if source == "en" and valid_span:
+                return fragment_result(meaning, "离线语境提示")
+            modal = reading_modal_fragment(original, selected)
+            if modal:
+                (start, end), needs_subject = modal
+                if needs_subject:
+                    return FragmentTranslation("这段表示在此前已经发生或完成的可能性较低。请结合原句确认主语和时间。")
+                expression = original[start:end]
+        if source == "en" and valid_span and modal is None:
             # Guided reading already initialized the parser. Don't cold-start it for this optional hint.
             expression = complete_preposition(getattr(self.guide, "_parser", None), context, span)
-        prefix = "按原句：" + expression + "\n" if expression != text else ""
         lookup = getattr(self.dictionary, "lookup_languages", None)
         if lookup:
             lexical = lookup(expression, source, target)
             exact = next((entry for entry in lexical.entries if entry.match == "exact"), None)
             if exact and exact.senses:
-                definition = exact.senses[0].definition
-                warning = translation_warning(expression, definition, source) if target == "zh" else ""
-                return prefix + "\n".join(filter(None, (definition, warning)))
+                sense = exact.senses[0]
+                warning = translation_warning(expression, sense.definition, source) if target == "zh" else ""
+                return fragment_result(sense.definition, sense.source, warning)
         try:
             translation = self.translator.translate(expression, target, source)
         except (SentenceUnavailable, RuntimeError, ValueError) as error:
-            return str(error)
+            return FragmentTranslation(str(error))
         warning = translation_warning(expression, translation, source) if target == "zh" else ""
-        return prefix + "\n".join(filter(None, (translation, warning)))
+        return fragment_result(translation, "Argos · 离线译文", warning)

@@ -2,6 +2,7 @@
 import re
 
 LANGUAGES = {"zh": "中文", "ja": "日语", "de": "德语", "en": "英语"}
+MAX_LOOKUP_LENGTH = 1800
 NATIVE_NAMES = {"zh": "中文", "ja": "日本語", "de": "Deutsch", "en": "English"}
 PROMPT_NAMES = {"zh": "简体中文", "ja": "Japanese", "de": "German", "en": "English"}
 BADGES = {"zh": "中", "ja": "日", "de": "德", "en": "英"}
@@ -79,4 +80,5 @@ def selection_language(text, learning="en", native="zh"):
 
 
 def is_supported_selection(text):
-    return bool(text.strip()) and len(text) <= 1800 and bool(re.search(r"[A-Za-zÀ-ž\u3040-\u30ff\u3400-\u9fff]", text))
+    return (bool(text.strip()) and len(text) <= MAX_LOOKUP_LENGTH
+            and bool(re.search(r"[A-Za-zÀ-ž\u3040-\u30ff\u3400-\u9fff]", text)))

@@ -1,4 +1,5 @@
 import json
+import re
 import zipfile
 
 import pytest
@@ -92,6 +93,109 @@ def test_comparison_warning_accepts_connector_and_still_checks_direction():
     assert "比较关系" in translation_warning(source, "只有输入电压至多为3.3伏时，才启用输出。")
     assert "比较关系" in translation_warning(source, "只有输入电压不至少为3.3伏时，才启用输出。")
     assert "取电含义" in translation_warning("The board draws no more than 350 mA.", "董事会的画幅不超过350mA。")
+
+
+@pytest.mark.parametrize(("source", "state"), [
+    ("Power must remain off until the test finishes.", r"关闭|断电"),
+    ("Keep the power off until the test finishes.", r"关掉|关闭|断电"),
+])
+def test_offline_retains_power_off_in_instructions(source, state):
+    pytest.importorskip("ctranslate2")
+    pytest.importorskip("sentencepiece")
+    if not (PROJECT_MODELS / "en-zh/metadata.json").is_file():
+        pytest.skip("Optional translation data not installed")
+    result = LookupService().lookup(source)
+    assert not result.message
+    assert "电源" in result.translation and "测试结束" in result.translation
+    assert re.search(state, result.translation)
+
+
+def test_power_off_warning_reaches_lookup_result():
+    class IncorrectTranslator:
+        def translate(self, text, target):
+            return "电源必须保持开启直到测试结束，然后关闭指示灯。"
+
+    source = "Power must remain off until the test finishes."
+    service = LookupService(translator=IncorrectTranslator())
+    assert "关闭状态" in service.lookup(source).message
+    assert "关闭状态" in translation_warning(source, "电源必须保持到测试结束。")
+    assert "关闭状态" in translation_warning(source, "不要保持断电。")
+    assert "关闭状态" in translation_warning(source, "电源必须保持启动，测试结束后关闭电源。")
+    assert "关闭状态" in translation_warning(source, "必须接通电源直到测试结束，然后关闭电源。")
+    assert not translation_warning(source, "测试结束前保持断电。")
+    assert not translation_warning(source, "测试结束前请勿接通电源。")
+    assert not translation_warning(source, "电源在测试结束前必须关闭，之后可开启电源。")
+    assert not translation_warning("Keep off the grass until noon.", "中午前请勿踩踏草地。")
+    assert not translation_warning("Power must not remain off after the test.", "测试后电源不能一直关闭。")
+
+
+def test_offline_distinguishes_wiring_and_airport_terminals():
+    pytest.importorskip("ctranslate2")
+    pytest.importorskip("sentencepiece")
+    if not (PROJECT_MODELS / "en-zh/metadata.json").is_file():
+        pytest.skip("Optional translation data not installed")
+    service = LookupService()
+    wiring = service.lookup("Connect the red wire to terminal 1 and the black wire to terminal 2.")
+    assert not wiring.message
+    assert re.search(r"红[^,，]*端子\s*1", wiring.translation)
+    assert re.search(r"黑[^,，]*端子\s*2", wiring.translation)
+    flight = service.lookup("Connect to Wi-Fi at terminal 2.")
+    assert "航站楼" in flight.translation and "端子" not in flight.translation and not flight.message
+    mixed = service.lookup("Connect the red wire to terminal 1 and wait at terminal 2 for the flight.")
+    assert not mixed.message
+    assert "端子 1" in mixed.translation and "2号航站楼" in mixed.translation
+
+
+def test_wiring_warning_checks_terminal_labels_and_wire_pairing():
+    source = "Connect the red wire to terminal 1 and the black wire to terminal 2."
+    for incorrect in (
+        "将红线接通1号航站楼，将黑线接通2号航站楼。",
+        "将红线接至端子2，将黑线接至端子1。",
+        "红线和黑线分别接到端子2和端子1。",
+        "将红线接到1号端子，将黑线接到2号航站楼。",
+    ):
+        assert "端子" in translation_warning(source, incorrect)
+    assert not translation_warning(source, "黑线接至2号端子，红线接至1号端子。")
+    assert not translation_warning(source, "红线和黑线分别接到端子1和端子2。")
+    assert "端子" in translation_warning("Connect the red wire to terminal 1.", "将红线接至端子10。")
+
+
+def test_offline_wiring_keeps_passive_terminal_labels_and_ids():
+    pytest.importorskip("ctranslate2")
+    pytest.importorskip("sentencepiece")
+    if not (PROJECT_MODELS / "en-zh/metadata.json").is_file():
+        pytest.skip("Optional translation data not installed")
+    service = LookupService()
+    for source, label in (
+        ("Terminal 1 is connected to the red wire.", "1"),
+        ("The red wire must be connected to terminal 1.", "1"),
+        ("Connect the red wire to terminal TB1.", "TB1"),
+        ("Terminal TB1 is connected to the red wire.", "TB1"),
+        ("Connect terminal TB1 to the red wire.", "TB1"),
+    ):
+        result = service.lookup(source)
+        assert result.translation and "红线" in result.translation, source
+        assert f"端子 {label}" in result.translation and not result.message, (source, result)
+    negative = service.lookup("The red wire must not be connected to terminal TB1.")
+    assert "端子 TB1" in negative.translation and "不得" in negative.translation and not negative.message
+    reverse_negative = service.lookup("Terminal TB1 must not be connected to the red wire.")
+    assert "端子 TB1" in reverse_negative.translation and "不得" in reverse_negative.translation and not reverse_negative.message
+    mixed = service.lookup("Terminal TB1 is connected to the red wire, and terminal 2 is connected to the airport shuttle.")
+    assert "端子 TB1" in mixed.translation and "2号航站楼" in mixed.translation and not mixed.message
+    for transport in ("cable car station", "cable-car station"):
+        shuttle = service.lookup(f"Terminal 2 is connected to the {transport}.")
+        assert "航站楼" in shuttle.translation and "端子" not in shuttle.translation
+
+
+def test_passive_wiring_warning_checks_exact_alphanumeric_label():
+    source = "Terminal TB1 is connected to the red wire."
+    assert "端子 TB1" in translation_warning(source, "TB1航站楼与红线相接。")
+    assert "端子 TB1" in translation_warning(source, "端子TB10与红线相接。")
+    assert "端子 TB1" in translation_warning("Connect the wire to terminal TB1.", "将电线接至端子TB1-2。")
+    assert not translation_warning(source, "TB1接线端子与红线相接。")
+    assert not translation_warning(
+        "Terminal 2 is connected to the cable car station.", "2号航站楼与缆车站相连。"
+    )
 
 
 @pytest.mark.parametrize("psi", ["psi", "PSI"])

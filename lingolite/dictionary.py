@@ -9,6 +9,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Protocol
 
+from .learner_quality import is_revised_learner_definition, revise_learner_fields
 from .models import Capability, DICTIONARY_CAPABILITIES, DictionarySourceResult, Entry, LookupResult, Sense
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
@@ -131,11 +132,15 @@ class OfflineDictionary:
             if not rows:
                 continue
             unique = {row["id"]: row for row in rows}
-            senses = tuple(Sense(f"simple:{row['id']}", row["pos"], row["definition"],
-                                tuple(json.loads(row["examples"])), tuple(json.loads(row["synonyms"])),
-                                "Simple English Wiktionary contributors · CC BY-SA 4.0 · " + row["source_url"])
-                           for row in unique.values())
-            result.append(Entry(lemma, "exact" if lemma == term else "inflection", senses, self.hints(lemma)))
+            senses = []
+            for row in unique.values():
+                definition, examples, synonyms = revise_learner_fields(
+                    lemma, row["definition"], tuple(json.loads(row["examples"])), tuple(json.loads(row["synonyms"])))
+                attribution = "Simple English Wiktionary contributors · CC BY-SA 4.0 · " + row["source_url"]
+                if is_revised_learner_definition(lemma, definition):
+                    attribution += " · LingoLite 校订"
+                senses.append(Sense(f"simple:{row['id']}", row["pos"], definition, examples, synonyms, attribution))
+            result.append(Entry(lemma, "exact" if lemma == term else "inflection", tuple(senses), self.hints(lemma)))
         # A participial adjective can hide the verb behind it ('taken', 'preferred').
         # Preserve independent nouns/verbs such as saw/found; both readings remain available.
         if result and result[0].headword == term and all(s.part_of_speech == "a" for s in result[0].senses):

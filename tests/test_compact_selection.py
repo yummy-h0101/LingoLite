@@ -1,3 +1,6 @@
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
+
 from lingolite.dictionary import OfflineDictionary
 from lingolite.models import Clause, LookupResult, ReadingGuide
 from lingolite.panel import Popup
@@ -48,6 +51,35 @@ def test_compact_word_has_no_persistent_search_or_selectors(app, tmp_path):
     popup.dismiss()
     popup.deleteLater()
     store.close()
+
+
+def test_manual_lookup_keeps_overlong_input_and_requires_shortening(app, tmp_path):
+    store = UserStore(tmp_path / "user.sqlite3")
+    popup = Popup(store)
+    popup.setWindowFlags(Qt.WindowType.Window)
+    requested = []
+    popup.lookup_requested.connect(requested.append)
+    text = "The printer is ready. " * 86 + "Do not press Reset."
+    try:
+        popup.open_near_cursor(interactive=True)
+        app.processEvents()
+        popup.search.insert(text)
+        QTest.keyClick(popup.search, Qt.Key.Key_Return)
+        QTest.mouseClick(popup.go, Qt.MouseButton.LeftButton)
+        assert popup.search.text() == text and requested == []
+        assert popup.search_error.isVisible() and "1800" in popup.search_error.text()
+        assert not popup.go.isEnabled()
+
+        popup.search.setText("a" * 1801)
+        popup.submit()
+        assert not requested and popup.search_error.isVisible()
+        popup.search.setText("a" * 1800)
+        QTest.keyClick(popup.search, Qt.Key.Key_Return)
+        assert requested == ["a" * 1800]
+        assert popup.search_error.isHidden() and popup.go.isEnabled()
+    finally:
+        popup.dismiss()
+        store.close()
 
 
 def test_sentence_has_two_views_and_cannot_be_saved_as_word(app, tmp_path):

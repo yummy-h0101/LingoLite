@@ -19,7 +19,9 @@ SHA-256: ddcd73f43d23daff9c38510e8f7a63c5a7262dc962f7cce85f105da4c418e79f
 Changes by LingoLite: English-only selection, normalized lookup keys, SQLite
 indexes of plain glosses, unattributed examples and explicit inflections;
 omit affixes and inflection-only pages in favor of their canonical headword;
-retain per-entry original page links. Build script: scripts/build_learner_dictionary.py.
+retain per-entry original page links. Correct the first rule sense and example,
+and the wording of selected senses in local, model, policy and progress.
+Build script: scripts/build_learner_dictionary.py.
 The adapted database simple_english.sqlite3 is offered under CC BY-SA 4.0.
 No endorsement by Wiktionary or Kaikki.org is implied.
 WordNet, CC-CEDICT and the application's source code are separate works with

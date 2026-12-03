@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lingolite"
-version = "0.4.0"
+version = "0.4.1"
 description = "Offline Chinese, Japanese, German and English dictionaries, one shortcut away"
 requires-python = ">=3.11"
 dependencies = ["PySide6-Essentials>=6.8,<7", "comtypes>=1.4,<2; sys_platform == 'win32'"]

@@ -9,11 +9,16 @@ import time
 import traceback
 from pathlib import Path
 
+from . import __version__
+from .paths import application_directory
+
 
 def run(report_path: Path) -> int:
     report_path = Path(report_path).resolve()
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    result = {"version": "0.4.0", "frozen": bool(getattr(sys, "frozen", False)),
+    english_trial = (application_directory() / "english-trial.flag").is_file()
+    result = {"version": __version__, "frozen": bool(getattr(sys, "frozen", False)),
+              "edition": "english-trial" if english_trial else "full",
               "platform": platform.platform(), "python_runtime": platform.python_version(),
               "checks": {}, "module_paths": {}, "success": False}
 
@@ -79,7 +84,20 @@ def run(report_path: Path) -> int:
                 assert value.entries, source + "→" + target + ": " + value.message
                 pairs.append(source + "→" + target)
         return pairs
-    check("multilingual_dictionaries", multilingual)
+    def english_trial_dictionaries():
+        from .local_dictionary import LocalDictionary
+
+        dictionary = LocalDictionary(report_path.parent)
+        english = dictionary.lookup_languages("apple", "en", "en")
+        chinese = dictionary.lookup_languages("apple", "en", "zh")
+        assert english.entries and english.entries[0].senses
+        assert any("苹果" in sense.definition for entry in chinese.entries for sense in entry.senses)
+        return "English definitions and English-to-Chinese ECDICT available"
+
+    if english_trial:
+        check("english_trial_dictionaries", english_trial_dictionaries)
+    else:
+        check("multilingual_dictionaries", multilingual)
     check("inflection_and_phrase", inflection)
     check("offline_sentence_translation", translation)
     check("english_reading_guide", grammar)

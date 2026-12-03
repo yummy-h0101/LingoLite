@@ -1,7 +1,10 @@
 import html
 import re
+import sqlite3
 
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextDocument
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QFrame
 
 from lingolite.models import Entry, LookupResult, ReadingGuide, Sense
@@ -75,6 +78,56 @@ def test_main_word_definition_and_online_explanation_are_both_clickable(app, tmp
     assert plain(panel.match) == "A source sentence."
     panel.dismiss()
     store.close()
+
+
+def test_save_shortcut_and_button_follow_current_definition_and_saved_state(app, tmp_path, monkeypatch):
+    dictionary = Dictionary()
+    store = UserStore(tmp_path / "user.sqlite3")
+    panel = Popup(store, dictionary)
+    panel.setWindowFlags(Qt.WindowType.Window)
+    try:
+        panel.open_near_cursor(interactive=True)
+        app.processEvents()
+        panel.set_result(dictionary.lookup("vanilla"))
+        panel.definition.linkActivated.emit(link_for(panel.definition, "numerous"))
+        QTest.keyClick(panel.search, Qt.Key.Key_S, Qt.KeyboardModifier.ControlModifier)
+        assert [row["term"] for row in store.vocabulary()] == ["numerous"]
+        assert panel.save.isHidden() and panel.gloss_save.isVisible()
+        assert panel.gloss_save.text() == "✓" and "numerous" in panel.gloss_save.toolTip()
+
+        panel.go_back()
+        assert panel.gloss_save.isHidden()
+        assert panel.save.text() == "＋" and "vanilla" in panel.save.toolTip()
+        panel.set_result(dictionary.lookup("numerous"))
+        assert panel.save.text() == "✓" and "numerous" in panel.save.toolTip()
+        store.remove_word("numerous", "numerous")
+        panel.refresh_save_actions()
+        assert panel.save.text() == "＋" and "已保存" not in panel.save.toolTip()
+
+        def write_failure(*args):
+            raise sqlite3.OperationalError("test write failure")
+
+        with monkeypatch.context() as failed_save:
+            failed_save.setattr(store, "save_sense", write_failure)
+            QTest.mouseClick(panel.save, Qt.MouseButton.LeftButton)
+            assert panel.status.isVisible() and "保存失败" in panel.status.text()
+            assert panel.save.text() == "＋" and not store.vocabulary()
+        QTest.mouseClick(panel.save, Qt.MouseButton.LeftButton)
+        assert panel.save.text() == "✓" and panel.status.isHidden()
+        panel.set_result(dictionary.lookup("plants"))
+        assert panel.save.text() == "＋" and "已保存" not in panel.save.toolTip()
+        assert [row["term"] for row in store.vocabulary()] == ["numerous"]
+
+        sentence = "The term vanilla has several meanings."
+        panel.set_result(LookupResult(sentence, kind="sentence", view="structure", reading_guide=ReadingGuide()))
+        panel.definition.linkActivated.emit(link_for(panel.definition, "vanilla"))
+        QTest.mouseClick(panel.gloss_save, Qt.MouseButton.LeftButton)
+        assert {row["term"] for row in store.vocabulary()} == {"numerous", "vanilla"}
+        panel.go_back()
+        assert panel.save.isHidden() and panel.gloss_save.isHidden()
+    finally:
+        panel.dismiss()
+        store.close()
 
 
 def test_cycles_and_repeated_clicks_never_create_unbounded_history_or_queries():

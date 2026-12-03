@@ -41,6 +41,7 @@ SQLite 文件的二进制字节可能因 SQLite 版本不同而变化；记录�
 - 来源：https://kaikki.org/simplewiktionary/rawdata.html 。压缩原始档保留在 `data/simplewiktionary-20261002.jsonl.gz`，SHA-256 记录于 manifest。
 - 许可：Simple English Wiktionary contributors，CC BY-SA 4.0；派生的独立数据库 `simple_english.sqlite3` 沿用此许可。原词条链接保存在每个义项的 source；贡献者见原页面历史页。完整声明在 `licenses/Simple-English-NOTICE.txt`。
 - 转换：仅英语、纯文本释义与无引用来源字段的例句、显式词形索引；过滤词缀和只有词形引用的页面。25,005 个规范化词头、40,502 个义项、37,871 条词形关系。不要把这些数目与 WordNet 相加声称独立词头数。
+- 备考阅读抽查后，校订了 `rule` 的首条释义和例句，以及 `local`、`model`、`policy`、`progress` 的已确认语病。校订条目保留原链接与义项 ID，并标明 LingoLite 校订。
 - 默认优先显示常用词的简明学习释义，避免把 he / me 等先展示成缩写；WordNet 仍补充更多义项。可在设置中切换优先级。额外词形如 texted → text 能链接到补充词库中的动词。
 - 有显式过去式映射时，taken / preferred 等不再先被形容词义项遮住；有独立名词或动词义项的 saw / found 保留歧义，不声称完成上下文消歧。
 - 重建：`python scripts/build_learner_dictionary.py`（只重建补充词库），或运行完整 `scripts/build_dictionary.py`。脚本核验固定原始档，运行时无下载、无网络查询。

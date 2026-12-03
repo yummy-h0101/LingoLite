@@ -82,6 +82,14 @@ class GlossaryItem:
 
 
 @dataclass(frozen=True)
+class FragmentTranslation:
+    display: str
+    definition: str = ""
+    span: tuple[int, int] | None = None
+    source: str = ""
+
+
+@dataclass(frozen=True)
 class ReadingGuide:
     clauses: tuple[Clause, ...] = ()
     expressions: tuple[GlossaryItem, ...] = ()
@@ -91,6 +99,8 @@ class ReadingGuide:
     main_spans: tuple[tuple[int, int], ...] = ()
     connector_spans: tuple[tuple[int, int], ...] = ()
     fragment_spans: tuple[tuple[int, int], ...] = ()
+    structure_notice: str = ""
+    word_parts: tuple[tuple[int, str], ...] = ()
 
 
 @dataclass

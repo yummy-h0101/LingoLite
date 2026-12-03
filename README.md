@@ -1,69 +1,77 @@
-# LingoLite 0.4.0
+<h1 align="center">LingoLite</h1>
+<p align="center"><strong>单词都认识，长句还是读不懂？划一下，直接在原句里读下去。</strong></p>
+<p align="center">Windows 离线划词词典与英文阅读工具 · 适合雅思、考研英语与日常英文资料</p>
+<p align="center">
+  <a href="https://github.com/yummy-h0101/LingoLite/releases/latest/download/LingoLite-Windows-x64-Setup.exe"><strong>下载 Windows 安装包</strong></a>　·　
+  <a href="#看一遍演示">看演示</a>　·　
+  <a href="#从源码运行">从源码运行</a>　·　
+  <a href="https://github.com/yummy-h0101/LingoLite/issues">反馈问题</a>
+</p>
 
-**中日德英：母语与学习语言可独立选择、互换。**
-在「设置」中选择母语和学习语言，句子视图在母语译文与学习语言解释之间切换；单词和循环点查的辅助释义也跟随母语。
-新增 WikDict 及中文、日文 Wiktionary 离线词典，按源数据提供词性、读音、用法、例句和词形。
-可按语言方向导入自备专业 MDX / StarDict 词典。详见 [0.4.0 说明与能力边界](docs/V0.4.0.md)。
+## 看一遍演示
 
-单词卡片和点词释义区会在词头下方显示离线音标。释义内继续点词及返回时，音标随当前词同步切换；词形还原后显示还原词头的音标。英语音标来自 ECDICT，未收录读音时省略，不需要联网或额外设置。
+[![LingoLite 横屏演示封面。单词都认识，长句还是卡住？](docs/screenshots/demo-cover.png)](https://github.com/yummy-h0101/LingoLite/releases/latest/download/LingoLite-Demo-Landscape.mp4)
 
-**自动划词、离线英英词典、可配置的整句翻译与连贯英文解释。**
+[看横屏演示](https://github.com/yummy-h0101/LingoLite/releases/latest/download/LingoLite-Demo-Landscape.mp4) · [看竖屏演示](https://github.com/yummy-h0101/LingoLite/releases/latest/download/LingoLite-Demo-Portrait.mp4) · [发布页与校验值](https://github.com/yummy-h0101/LingoLite/releases/latest)
 
-Windows 10/11 x64 用户可在 [Releases](https://github.com/yummy-h0101/LingoLite/releases) 下载最新版免安装 ZIP。完整解压后双击 `LingoLite.exe`，并保留同目录的 `_internal` 与 `models`。
+## 你可以怎么用
 
-选中可访问的英语文本后松开鼠标，程序会自动查询；也可使用 `Ctrl+Alt+E`。
+### 读长句，先看主干和转折
 
-浮窗默认随内容调整高度。拖动边缘或右下角可连续调整，宽度受阅读宽度和屏幕限制。缩小时优先收起例句等细节，独立词条保留已有的音标和当前释义，阅读模式保留可点按的原句。向下拖动可恢复可用细节，全部显示后窗口贴着内容底部。通过「··· → 恢复自动大小」可还原默认尺寸。
+划选一句英文，浮窗会保留原句。粗体标出主干，下划线标出连接词。点 `rule` 可以查看它在这句里的搭配 `rule out`，也可以拖选卡住的短语。需要确认全句时，点「中文译文」即可切换。
 
-松开拖动后会记住调整过的方向。重新启动时恢复偏好的宽度和显示空间，换到较小屏幕时自动适配。通过「恢复自动大小」可清除保存的偏好。
+![英文阅读浮窗保留原句，标出主干及转折，并显示 rule out 的释义](docs/screenshots/reading-phrase.png)
 
-内置英英与英汉词库开箱可用，“设置 → 导入 / 管理离线词典”中显示就绪状态。设置中可开启开机自启动，登录后静默进入托盘。句子模型按需加载，空闲约三分钟后释放。
+### 查单词，也能顺着释义继续查
 
-划整句时可在设置选择默认显示方式。英文原句模式保留原句，粗体标出主干，下划线标出连接词。单击词语查看语境义项，在原句内拖选短语并松开即可查义，也可直接看整句译文。浮窗内的切换只影响当前查询。英文语境查词在本地运行，线索不足时会保留候选。
+查 `apple` 时，浮窗会显示词库收录的音标、词性、释义、例句和来源。看到释义里的生词可以接着点，用 `Alt+←` 回到上一条。英英和英汉查词均可离线使用。
 
-只用键盘时，按全局快捷键进入已出现的句子浮窗。用 Tab 或 Shift+Tab 选词，Enter 打开释义，Alt+← 回到刚才的词。Esc 收起浮窗。
+![单词浮窗显示 apple 的音标、英文释义、例句和词典来源](docs/screenshots/english-word.png)
 
-版本对应的应用源码、词典输入和 Qt 对应源码随 Release 提供。
+### 收藏短语，复习时保留语境
+
+用「＋」或 `Ctrl+S` 收藏当前短语和所在原句。之后在生词本里先读高亮的原句，想不起来再点「显示释义」。学习记录保存在本机。
+
+![生词本显示收藏的 rule out 和所在原句，并提供显示释义按钮](docs/screenshots/vocabulary-review.png)
+
+### 看设备手册时，核对术语和数值
+
+同一句里的 `terminal` 可以分别指接线端子和航站楼。对于可检测到的数值、单位、否定或术语问题，离线译文会提醒回看原文。
+
+![中文译文在同一句中分别显示接线端子 1 和机场 2 号航站楼](docs/screenshots/technical-translation.png)
+
+## 下载与快速上手
+
+| 版本 | 下载方式 | 适合场景 |
+| --- | --- | --- |
+| **英文阅读试用版** | [下载安装包 `LingoLite-Windows-x64-Setup.exe`](https://github.com/yummy-h0101/LingoLite/releases/latest/download/LingoLite-Windows-x64-Setup.exe) | 英英、英汉查词，原句点词，收藏复习，离线英译中 |
+| 多语言便携版（v0.4.0） | [打开发布页下载 Windows x64 Portable ZIP](https://github.com/yummy-h0101/LingoLite/releases/tag/v0.4.0) | 中、日、德、英词典与扩展离线句子模型 |
+
+1. Windows 10/11 x64 下载并双击 `Setup.exe`，安装完成后从开始菜单打开 LingoLite。便携版用户先完整解压，再打开 `LingoLite.exe`。
+2. 在网页、文本型 PDF 或文档中选中一段可复制的英文。可开启自动划词，也可按 `Ctrl+Alt+E` 主动查询。
+3. 浮窗里点词、看译文，或按 `Esc` 收起。遇到无法读取选区的应用，可以通过托盘菜单手动输入。扫描版 PDF 需先做文字识别。
+
+基本查词、原句阅读和已内置模型支持的翻译均可离线使用，无需注册、付费 API 或本地大语言模型。可在设置中导入自备的 MDX 2.x / StarDict 词典。连贯英文解释等联网功能需要自己配置并开启句子服务。
+
+安装包约 199 MB，目前未做代码签名，Windows 可能显示未知发布者。发布页提供 `SHA256SUMS.txt` 供下载后核对。 [版本说明](docs/V0.4.1.md) · [发布页](https://github.com/yummy-h0101/LingoLite/releases/latest)
 
 ## 从源码运行
 
-用 Python 3.11 或更高版本创建虚拟环境并安装依赖。
+LingoLite 使用 Python、PySide6、SQLite 和 Windows UI Automation。离线句子翻译使用 CTranslate2，英文结构分析使用 spaCy。
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-将同一版本 Windows ZIP 的 `LingoLite/_internal/lingolite/data` 中的 `*.sqlite3` 解压到仓库的 `lingolite/data`。如需离线整句翻译，将 ZIP 中的 `LingoLite/models` 合并至仓库的 `models`，并安装 `requirements-sentences.txt`。也可按数据文档重建词库。
+可按数据文档生成 SQLite 词库。也可以从已安装的同版程序复制 `_internal/lingolite/data` 中的 `*.sqlite3` 至源码的 `lingolite/data`。如需离线整句翻译，复制所需的 `models` 并安装 `requirements-sentences.txt`。如需英文结构分析，安装 `requirements-syntax.txt`。 [词典数据与构建](docs/DATA.md) · [应用和第三方对应源码](https://github.com/yummy-h0101/LingoLite/releases/latest)
 
 ```powershell
 .\.venv\Scripts\python.exe -m lingolite
 ```
 
-单词默认用英文解释。内置 WordNet 与 Simple English Wiktionary 补充词库，优先显示基础功能词的语法用法，并支持显式词形还原。句子卡片不再显示“Sentence”标题，也不再竖排列出每个词和语法成分。英文模式保留完整原句，在下方用连贯英文解释；原句、英文解释、词典释义及例句里的词都可点击查词。在下方同一释义区继续点查，使用左箭头或 Alt+Left 返回，原句保持不变。
+## 反馈与许可
 
-**选一本平时用的词典。** 打开“设置 → 导入 / 管理离线词典”，按词条语言和释义语言选择主词典。划词时先看一本书，想比较时可在浮窗查看同一词头的其他来源。主词典缺词时自动显示有记录的补充词典。英英和英汉可分别选择。开启“中”可查看当前词的中文辅助。
+试用时欢迎拿一篇你本来就要读的英文文章。反馈里写上阅读器、卡住的一步，以及可选的脱敏原句，能帮助我们复现问题。 [提交反馈](https://github.com/yummy-h0101/LingoLite/issues)
 
-可导入自备且获准使用的 MDX 2.x 正文，或选择 StarDict 的 `.ifo` 并将索引、数据文件放在同一目录。导入以词条文本为主，多媒体资源和原书交互排版不在支持范围内。
-
-**可选联网整句翻译和英文解释：** 只有关闭“仅使用离线词典和翻译”后才会使用此服务。 `··· → 设置 → 配置联网句子服务`，填写兼容服务的地址、模型名称和 API 密钥并开启。内置 DeepSeek 接口示例；也支持兼容 Chat Completions / JSON 输出的其他服务。只发送当前选句，不发送全文、上下文或历史。服务可能收费。密钥由当前 Windows 账户加密，换电脑需重新填写。
-
-默认保持离线：英英词典正常可用，句子仍使用基础 Argos 译文，英文视图为完整原句点词阅读；它们不代表联网整句语义解释。连接失败时显示原因，不静默用旧译文替代服务结果。
-
-Word 增加当前选区读取，PDF / Word 的兼容路径可在划选后临时复制选区并恢复剪贴板。可在设置中关闭。只支持文档可选中的文本，扫描图片型 PDF 需要先 OCR。
-
-- [安装、使用与能力边界](docs/V0.2.md)
-- [0.3 修改、联网设置与验证范围](docs/V0.3.md)
-- [0.3.2 实际圆角与 PDF 响应修复](docs/V0.3.2.md)
-- [0.3.3 句中单词点选高亮](docs/V0.3.3.md)
-- [0.3.4 释义内继续点查与返回](docs/V0.3.4.md)
-- [0.3.5 基础词、词形和译文切换](docs/V0.3.5.md)
-- [0.3.6 离线词库导入与循环中文点查](docs/V0.3.6.md)
-- [0.3.7 词库部署、自启动和轻量化](docs/V0.3.7.md)
-- [测试记录](docs/ACCEPTANCE-v0.2.md)
-- [性能测量](docs/BENCHMARKS-v0.2.md)
-- [参考 ftop 后的分层架构](docs/ARCHITECTURE-v0.2.md)
-- [词典数据](docs/DATA.md) · [第三方许可](THIRD_PARTY_NOTICES.md)
-- [小型词典质量评测规范](docs/evaluation/LEXICAL_PILOT_SPEC.md)
-
-当前目录已提供英译中离线模型；其他母语需导入对应语言包。卡片采用单层 26px 圆角半透明表面，已关闭导致角落残留的系统背景层。边缘透明度可调，正文区域自动增加底色保证可读性。图片文字不属于可访问选区，暂不做 OCR。
+[MIT 许可](LICENSE) · [第三方许可和数据来源](THIRD_PARTY_NOTICES.md) · [阅读辅助设计](docs/reading-assistance.md) · [多语言版说明](docs/V0.4.0.md) · [架构说明](docs/ARCHITECTURE-v0.2.md)

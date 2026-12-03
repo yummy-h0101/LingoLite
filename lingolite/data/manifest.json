@@ -24,7 +24,7 @@
   "outputs": {
     "wordnet.sqlite3": "8064878490612df565dd99490da7b3842efadbb1e58cbefebfd5ab8debf9632c",
     "chinese_hints.sqlite3": "03514b3e99f41c958d8fa72565be9bea7ac3ddd3b25af6faf456dad73432e9e9",
-    "simple_english.sqlite3": "d2d4b3a14451db6c179062ccb5b93ed765a23b97c285b7b6c84ba067b86ac74b",
+    "simple_english.sqlite3": "4f6633a85d02c5a65579cc23091e34738d13cdca5a5310a2af0363d820ae3924",
     "bilingual.sqlite3": "73e19211f9fba61a32cce2ba23df253a0a2df46de10811e243726f7623d80f6f"
   },
   "simple_english": {
@@ -35,7 +35,7 @@
     "archive_url": "https://kaikki.org/simplewiktionary/raw-wiktextract-data.jsonl.gz",
     "archive": "simplewiktionary-20261002.jsonl.gz",
     "sha256": "ddcd73f43d23daff9c38510e8f7a63c5a7262dc962f7cce85f105da4c418e79f",
-    "transformation": "English-only plain glosses and unattributed examples; indexed explicit inflections; omit inflection-only pages and affixes; retain per-entry source links.",
+    "transformation": "English-only plain glosses and unattributed examples; indexed explicit inflections; omit inflection-only pages and affixes; retain per-entry source links; correct the vandalized rule sense and wording in local, model, policy and progress.",
     "headwords": 25005,
     "senses": 40502,
     "forms": 37871
