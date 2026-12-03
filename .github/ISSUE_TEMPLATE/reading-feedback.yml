@@ -1,0 +1,26 @@
+name: LingoLite 试用反馈
+description: 告诉作者你在哪一步继续读下去了，或者在哪一步卡住了。
+title: '[试用反馈] '
+body:
+  - type: markdown
+    attributes:
+      value: 这条反馈会公开显示。如果要附原句或截图，请先去掉姓名、账号、文件路径和其他个人信息。
+  - type: input
+    id: reader
+    attributes:
+      label: 你在哪个应用里阅读？
+      placeholder: 例如 Edge 网页、SumatraPDF 或 Word
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: 哪一步帮你读下去了，或者让你卡住了？
+      description: 写下一次具体经历。遇到问题时，告诉我你做了什么，以及实际出现了什么。
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: 一句脱敏例句（可选）
+      description: 可以只留下让你卡住的短语和它前后几个词。

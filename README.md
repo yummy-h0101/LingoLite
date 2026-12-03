@@ -1,86 +1,89 @@
 <h1 align="center">LingoLite</h1>
-<p align="center"><strong>单词都认识，长句还是读不懂？划一下，直接在原句里读下去。</strong></p>
-<p align="center">Windows 离线划词词典与英文阅读工具 · 适合雅思、考研英语与日常英文资料</p>
+
+<p align="center">读雅思、考研英语或英文资料，遇到卡住的长句，就在原句旁查清楚。</p>
 <p align="center">
-  <a href="https://github.com/yummy-h0101/LingoLite/releases/latest/download/LingoLite-Windows-x64-Setup.exe"><strong>下载 Windows 安装包</strong></a>　·　
+  <a href="https://github.com/yummy-h0101/LingoLite/releases/latest/download/LingoLite-Windows-x64-Setup.exe"><strong>免费试用 Windows 版</strong></a>　·　
   <a href="#看一遍演示">看演示</a>　·　
-  <a href="#从源码运行">从源码运行</a>　·　
-  <a href="https://github.com/yummy-h0101/LingoLite/issues">反馈问题</a>
+  <a href="#告诉我哪一步卡住了">给作者反馈</a>
 </p>
+<p align="center"><sub>Windows 10/11 x64 · 本地查词与离线英译中 · MIT 开源</sub></p>
+
+<p align="center"><img src="docs/screenshots/lingolite-hero.png" alt="划一下，接着读。LingoLite 在英文原句里高亮 rule out 并显示释义。" width="100%" /></p>
 
 ## 看一遍演示
 
-**横屏演示 · 24 秒**　可在播放器打开声音，听操作与配乐的同步提示。
+**这句话排除了睡眠的作用吗？**
 
-https://github.com/user-attachments/assets/5992cc3e-87ca-4469-8962-72b416f3cba4
+> The evidence does not rule out a role for sleep, but it does not establish causation.
+
+点 ▶，看看怎么在原句里确认答案。打开声音可听到中文旁白和配乐。
+
+https://github.com/user-attachments/assets/fc40f51b-2f09-4bd1-bd43-d521a37eebaf
 
 <details>
-<summary>看竖屏演示（22 秒）</summary>
+<summary>看手机竖屏版</summary>
 
-https://github.com/user-attachments/assets/717c63ec-0342-41f8-bfe7-160ed43096a5
+https://github.com/user-attachments/assets/59902cd6-7328-4d1a-a996-b1a1d841959d
 
 </details>
 
-[下载横屏 MP4](https://github.com/yummy-h0101/LingoLite/releases/latest/download/LingoLite-Demo-Landscape-Rhythm.mp4) · [下载竖屏 MP4](https://github.com/yummy-h0101/LingoLite/releases/latest/download/LingoLite-Demo-Portrait-Rhythm.mp4)
+## 卡在哪，就查哪
 
-## 你可以怎么用
+| 读到这一刻 | 在浮窗里怎么做 |
+| --- | --- |
+| 词都认识，长句连不起来 | 划选整句。先沿粗体读主干，再看下划线标出的转折或连接词。 |
+| 只卡在 `rule out` 这样的搭配 | 在原句里点词或选中短语，直接看词义。想核对全句时，再切「中文译文」。 |
+| 这句想留到下次复习 | 用「＋」或 `Ctrl+S` 收藏短语和所在原句。生词本先给出原句，按需揭晓释义。 |
 
-### 读长句，先看主干和转折
+<p align="center"><img src="docs/screenshots/vocabulary-review.png" alt="生词本保留 rule out 所在的原句，并提供显示释义按钮。" width="760" /></p>
 
-划选一句英文，浮窗会保留原句。粗体标出主干，下划线标出连接词。点 `rule` 可以查看它在这句里的搭配 `rule out`，也可以拖选卡住的短语。需要确认全句时，点「中文译文」即可切换。
+<details>
+<summary>再看两个场景：单词查义和技术资料</summary>
 
-![英文阅读浮窗保留原句，标出主干及转折，并显示 rule out 的释义](docs/screenshots/reading-phrase.png)
+查 `apple` 时，词库收录的音标、释义、例句和来源会出现在同一张卡片。点释义里的英文可继续查，用 `Alt+←` 返回。
 
-### 查单词，也能顺着释义继续查
+![apple 的音标、释义、例句和来源](docs/screenshots/english-word.png)
 
-查 `apple` 时，浮窗会显示词库收录的音标、词性、释义、例句和来源。看到释义里的生词可以接着点，用 `Alt+←` 回到上一条。英英和英汉查词均可离线使用。
+读设备手册时，译文会提醒核对能检测到的数值、单位、否定或术语问题。
 
-![单词浮窗显示 apple 的音标、英文释义、例句和词典来源](docs/screenshots/english-word.png)
+![在一句话中区分接线端子与航站楼](docs/screenshots/technical-translation.png)
 
-### 收藏短语，复习时保留语境
+</details>
 
-用「＋」或 `Ctrl+S` 收藏当前短语和所在原句。之后在生词本里先读高亮的原句，想不起来再点「显示释义」。学习记录保存在本机。
+## 拿一篇正在读的英文，试 5 分钟
 
-![生词本显示收藏的 rule out 和所在原句，并提供显示释义按钮](docs/screenshots/vocabulary-review.png)
+1. 下载 [Windows 安装包](https://github.com/yummy-h0101/LingoLite/releases/latest/download/LingoLite-Windows-x64-Setup.exe)，双击安装，从开始菜单打开 LingoLite。
+2. 在网页、文本型 PDF 或文档里选中一句可复制的英文，按 `Ctrl+Alt+E`。
+3. 先查你卡住的词，读完再决定要不要看译文或收藏。如果应用取不到选区，可通过托盘菜单手动输入。
 
-### 看设备手册时，核对术语和数值
+内置英英、英汉词库和英译中模型。基本查词、原句阅读与英译中可以离线使用，无需注册。安装包约 199 MB，目前未做代码签名，Windows 可能显示未知发布者。 [发布页和 SHA-256 校验值](https://github.com/yummy-h0101/LingoLite/releases/latest)
 
-同一句里的 `terminal` 可以分别指接线端子和航站楼。对于可检测到的数值、单位、否定或术语问题，离线译文会提醒回看原文。
+需要日语、德语等更多内置资源时，可使用 [v0.4.0 多语言便携版](https://github.com/yummy-h0101/LingoLite/releases/tag/v0.4.0)。文本型 PDF 需要能选中原文，扫描版 PDF 需要先识别文字。
 
-![中文译文在同一句中分别显示接线端子 1 和机场 2 号航站楼](docs/screenshots/technical-translation.png)
+## 告诉我哪一步卡住了
 
-## 下载与快速上手
+试完只要告诉我两件事：**你在哪个阅读器里用的，哪一步帮你读下去了或反而卡住了。** 如果方便，可以附一句脱敏例句。我会用这些场景安排后续修复和改进。
 
-| 版本 | 下载方式 | 适合场景 |
-| --- | --- | --- |
-| **英文阅读试用版** | [下载安装包 `LingoLite-Windows-x64-Setup.exe`](https://github.com/yummy-h0101/LingoLite/releases/latest/download/LingoLite-Windows-x64-Setup.exe) | 英英、英汉查词，原句点词，收藏复习，离线英译中 |
-| 多语言便携版（v0.4.0） | [打开发布页下载 Windows x64 Portable ZIP](https://github.com/yummy-h0101/LingoLite/releases/tag/v0.4.0) | 中、日、德、英词典与扩展离线句子模型 |
+[填写试用反馈](https://github.com/yummy-h0101/LingoLite/issues/new?template=reading-feedback.yml) · [看看已有反馈](https://github.com/yummy-h0101/LingoLite/issues)
 
-1. Windows 10/11 x64 下载并双击 `Setup.exe`，安装完成后从开始菜单打开 LingoLite。便携版用户先完整解压，再打开 `LingoLite.exe`。
-2. 在网页、文本型 PDF 或文档中选中一段可复制的英文。可开启自动划词，也可按 `Ctrl+Alt+E` 主动查询。
-3. 浮窗里点词、看译文，或按 `Esc` 收起。遇到无法读取选区的应用，可以通过托盘菜单手动输入。扫描版 PDF 需先做文字识别。
+## 开源与构建
 
-基本查词、原句阅读和已内置模型支持的翻译均可离线使用，无需注册、付费 API 或本地大语言模型。可在设置中导入自备的 MDX 2.x / StarDict 词典。连贯英文解释等联网功能需要自己配置并开启句子服务。
+LingoLite 使用 Python、PySide6、SQLite 和 Windows UI Automation。离线句子翻译使用 CTranslate2，英文结构分析使用 spaCy。设置里可导入自备的 MDX 2.x / StarDict 词典，联网句子服务需自行配置并开启。
 
-安装包约 199 MB，目前未做代码签名，Windows 可能显示未知发布者。发布页提供 `SHA256SUMS.txt` 供下载后核对。 [版本说明](docs/V0.4.1.md) · [发布页](https://github.com/yummy-h0101/LingoLite/releases/latest)
-
-## 从源码运行
-
-LingoLite 使用 Python、PySide6、SQLite 和 Windows UI Automation。离线句子翻译使用 CTranslate2，英文结构分析使用 spaCy。
+<details>
+<summary>从源码运行</summary>
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-可按数据文档生成 SQLite 词库。也可以从已安装的同版程序复制 `_internal/lingolite/data` 中的 `*.sqlite3` 至源码的 `lingolite/data`。如需离线整句翻译，复制所需的 `models` 并安装 `requirements-sentences.txt`。如需英文结构分析，安装 `requirements-syntax.txt`。 [词典数据与构建](docs/DATA.md) · [应用和第三方对应源码](https://github.com/yummy-h0101/LingoLite/releases/latest)
+按数据文档生成 SQLite 词库，或从同版安装目录复制 `_internal/lingolite/data` 中的 `*.sqlite3` 到源码的 `lingolite/data`。要运行离线整句翻译，复制所需的 `models` 并安装 `requirements-sentences.txt`。要启用英文结构分析，安装 `requirements-syntax.txt`。 [词典数据与构建](docs/DATA.md)
 
 ```powershell
 .\.venv\Scripts\python.exe -m lingolite
 ```
 
-## 反馈与许可
+</details>
 
-试用时欢迎拿一篇你本来就要读的英文文章。反馈里写上阅读器、卡住的一步，以及可选的脱敏原句，能帮助我们复现问题。 [提交反馈](https://github.com/yummy-h0101/LingoLite/issues)
-
-[MIT 许可](LICENSE) · [第三方许可和数据来源](THIRD_PARTY_NOTICES.md) · [阅读辅助设计](docs/reading-assistance.md) · [多语言版说明](docs/V0.4.0.md) · [架构说明](docs/ARCHITECTURE-v0.2.md)
+[MIT 许可](LICENSE) · [第三方许可](THIRD_PARTY_NOTICES.md) · [应用与第三方对应源码](https://github.com/yummy-h0101/LingoLite/releases/latest) · [架构说明](docs/ARCHITECTURE-v0.2.md)
