@@ -8,22 +8,22 @@
 </p>
 <p align="center"><sub>Windows 10/11 x64 · 本地查词与离线英译中 · MIT 开源</sub></p>
 
-<p align="center"><img src="docs/screenshots/lingolite-hero.png" alt="划一下，接着读。LingoLite 在英文原句里高亮 rule out 并显示释义。" width="100%" /></p>
+<p align="center"><img src="docs/screenshots/lingolite-hero.png" alt="划一下，接着读。LingoLite 在考研英语原句里高亮 perplexed 并显示释义。" width="100%" /></p>
 
 ## 看一遍演示
 
-**这句话排除了睡眠的作用吗？**
+**2003 年考研英语，阅读 Text 2 第 47 题。** 题目问，被误导的人怎么看待动物实验？先到第一段找作答依据。
 
-> The evidence does not rule out a role for sleep, but it does not establish causation.
+> Hearing allegations of cruelty to animals in research settings, many are perplexed that anyone would deliberately harm an animal.
 
-点 ▶，看看怎么在原句里确认答案。打开声音可听到中文旁白和配乐。
+主干是 `many are perplexed`。如果卡在最后这个词，点 ▶ 看怎么用浮窗查清楚，再回到四个选项作答。打开声音可听到中文口播。 [真题与解析](https://cs.xhd.cn/info/kyztk/933631.html)
 
-https://github.com/user-attachments/assets/fc40f51b-2f09-4bd1-bd43-d521a37eebaf
+https://github.com/user-attachments/assets/14369759-d2c1-4293-96c3-5daf06648ab7
 
 <details>
 <summary>看手机竖屏版</summary>
 
-https://github.com/user-attachments/assets/59902cd6-7328-4d1a-a996-b1a1d841959d
+https://github.com/user-attachments/assets/620d07c9-465c-4c17-8327-fd8f63859e7a
 
 </details>
 
