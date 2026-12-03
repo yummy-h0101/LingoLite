@@ -10,9 +10,18 @@
 
 ## 看一遍演示
 
-[![LingoLite 横屏演示封面。单词都认识，长句还是卡住？](docs/screenshots/demo-cover.png)](https://github.com/yummy-h0101/LingoLite/releases/latest/download/LingoLite-Demo-Landscape.mp4)
+**横屏演示 · 24 秒**　可在播放器打开声音，听操作与配乐的同步提示。
 
-[看横屏演示](https://github.com/yummy-h0101/LingoLite/releases/latest/download/LingoLite-Demo-Landscape.mp4) · [看竖屏演示](https://github.com/yummy-h0101/LingoLite/releases/latest/download/LingoLite-Demo-Portrait.mp4) · [发布页与校验值](https://github.com/yummy-h0101/LingoLite/releases/latest)
+https://github.com/user-attachments/assets/5992cc3e-87ca-4469-8962-72b416f3cba4
+
+<details>
+<summary>看竖屏演示（22 秒）</summary>
+
+https://github.com/user-attachments/assets/717c63ec-0342-41f8-bfe7-160ed43096a5
+
+</details>
+
+[下载横屏 MP4](https://github.com/yummy-h0101/LingoLite/releases/latest/download/LingoLite-Demo-Landscape-Rhythm.mp4) · [下载竖屏 MP4](https://github.com/yummy-h0101/LingoLite/releases/latest/download/LingoLite-Demo-Portrait-Rhythm.mp4)
 
 ## 你可以怎么用
 
