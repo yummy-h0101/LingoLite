@@ -18,12 +18,12 @@
 
 主干是 `many are perplexed`。如果卡在最后这个词，点 ▶ 看怎么用浮窗查清楚，再回到四个选项作答。 [真题与解析](https://cs.xhd.cn/info/kyztk/933631.html)
 
-https://github.com/user-attachments/assets/81eb12c6-347a-4020-b8c8-25bc34f6a0aa
+https://github.com/user-attachments/assets/985c1e38-44f5-449b-9976-b1d728bbdbb4
 
 <details>
 <summary>看手机竖屏版</summary>
 
-https://github.com/user-attachments/assets/9104e151-acfd-457e-8e50-fb56de29ddb8
+https://github.com/user-attachments/assets/0d9f9dc1-7310-4df2-a3c4-8d1758d067ef
 
 </details>
 
