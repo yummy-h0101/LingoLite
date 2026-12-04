@@ -12,18 +12,18 @@
 
 ## 看一遍演示
 
-**2003 年考研英语，阅读 Text 2 第 47 题。** 题目问，被误导的人怎么看待动物实验？先到第一段找作答依据。
+**2003 年考研英语，阅读 Text 2 第 47 题。** 播放后先看英文题干和四个选项，再到第一段找作答依据。
 
 > Hearing allegations of cruelty to animals in research settings, many are perplexed that anyone would deliberately harm an animal.
 
 主干是 `many are perplexed`。如果卡在最后这个词，点 ▶ 看怎么用浮窗查清楚，再回到四个选项作答。 [真题与解析](https://cs.xhd.cn/info/kyztk/933631.html)
 
-https://github.com/user-attachments/assets/c18c4e95-d773-4145-9fff-4161eae9682c
+https://github.com/user-attachments/assets/80279ea6-e6b5-4369-88f8-e4898eeddf87
 
 <details>
 <summary>看手机竖屏版</summary>
 
-https://github.com/user-attachments/assets/0f018b66-6a4d-447f-b4f6-f4a30a2b8762
+https://github.com/user-attachments/assets/d74a93ac-b7c8-4b03-a9e8-23ab8894adac
 
 </details>
 
