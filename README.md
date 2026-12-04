@@ -16,14 +16,14 @@
 
 > Hearing allegations of cruelty to animals in research settings, many are perplexed that anyone would deliberately harm an animal.
 
-主干是 `many are perplexed`。如果卡在最后这个词，点 ▶ 看怎么用浮窗查清楚，再回到四个选项作答。打开声音可听到中文口播。 [真题与解析](https://cs.xhd.cn/info/kyztk/933631.html)
+主干是 `many are perplexed`。如果卡在最后这个词，点 ▶ 看怎么用浮窗查清楚，再回到四个选项作答。 [真题与解析](https://cs.xhd.cn/info/kyztk/933631.html)
 
-https://github.com/user-attachments/assets/14369759-d2c1-4293-96c3-5daf06648ab7
+https://github.com/user-attachments/assets/c18c4e95-d773-4145-9fff-4161eae9682c
 
 <details>
 <summary>看手机竖屏版</summary>
 
-https://github.com/user-attachments/assets/620d07c9-465c-4c17-8327-fd8f63859e7a
+https://github.com/user-attachments/assets/0f018b66-6a4d-447f-b4f6-f4a30a2b8762
 
 </details>
 
