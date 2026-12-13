@@ -1,9 +1,30 @@
 # PyInstaller one-directory bundle; Qt DLLs remain replaceable.
 from pathlib import Path
+import tomllib
+from packaging.version import Version
 from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_dynamic_libs, collect_submodules, copy_metadata, get_package_paths
+from PyInstaller.utils.win32.versioninfo import FixedFileInfo, StringFileInfo, StringStruct, StringTable, VarFileInfo, VarStruct, VSVersionInfo
 
 ROOT = Path(SPECPATH).resolve().parent
-datas = [(str(ROOT / "lingolite/data"), "lingolite/data")]
+ASSETS = ROOT / "lingolite/assets"
+release = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+windows_version = (Version(release).release + (0, 0, 0, 0))[:4]
+version_info = VSVersionInfo(
+    ffi=FixedFileInfo(filevers=windows_version, prodvers=windows_version, fileType=1),
+    kids=[
+        StringFileInfo([StringTable("040904B0", [
+            StringStruct("CompanyName", "RibbonRead"),
+            StringStruct("FileDescription", "读见 · RibbonRead"),
+            StringStruct("FileVersion", release),
+            StringStruct("InternalName", "LingoLite"),
+            StringStruct("OriginalFilename", "LingoLite.exe"),
+            StringStruct("ProductName", "读见 · RibbonRead"),
+            StringStruct("ProductVersion", release),
+        ])]),
+        VarFileInfo([VarStruct("Translation", [0x0409, 1200])]),
+    ],
+)
+datas = [(str(ROOT / "lingolite/data"), "lingolite/data"), (str(ASSETS), "lingolite/assets")]
 datas += collect_data_files("ctranslate2")
 datas += collect_data_files("sentencepiece")
 hidden = ["ctranslate2._ext", "sentencepiece._sentencepiece"]
@@ -53,6 +74,7 @@ for entry in a.binaries:
 a.binaries = filtered
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="LingoLite",
+          icon=str(ASSETS / "app.ico"), version=version_info,
           debug=False, bootloader_ignore_signals=False, strip=False, upx=False,
           console=False, disable_windowed_traceback=False, contents_directory="_internal")
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="LingoLite")

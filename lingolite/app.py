@@ -8,6 +8,8 @@ import hashlib
 from functools import partial
 from pathlib import Path
 
+from .brand import NAME_EN, STORAGE_NAME
+
 
 def sentence_service_from_store(store):
     # Offline startup does not construct a network client or load Python TLS.
@@ -18,7 +20,7 @@ def sentence_service_from_store(store):
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="LingoLite · Chinese / Japanese / German / English dictionary")
+    parser = argparse.ArgumentParser(description=f"{NAME_EN} · 划词阅读助手")
     parser.add_argument("--lookup", help="Look up text in the GUI")
     parser.add_argument("--cli", metavar="TEXT", help="Offline JSON lookup without importing Qt")
     parser.add_argument("--data-dir", type=Path, help="User data directory (not the dictionary directory)")
@@ -54,17 +56,19 @@ def main(argv=None) -> int:
     from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon, QWidget
     from PySide6.QtNetwork import QLocalServer, QLocalSocket
     from .storage import UserStore
+    from .theme import tray_icon
     from .ui import Popup, SettingsDialog, VocabularyDialog, apply_theme, icon
     from .windows import AccessibleSelectionCapture, ClipboardAPI, ManualSelectionCapture, NativeHotkey, WindowsSelectionCapture, prewarm_accessibility
     from .selection import SelectionMonitor, SelectionIntent, is_supported_selection
     from .paths import portable_user_directory
 
     app = QApplication([sys.argv[0]])
-    app.setApplicationName("LingoLite")
-    app.setOrganizationName("LingoLite")
+    app.setApplicationName(STORAGE_NAME)
+    app.setOrganizationName(STORAGE_NAME)
+    app.setApplicationDisplayName(NAME_EN)
     app.setQuitOnLastWindowClosed(False)
     app.setFont(QFont("Segoe UI", 10))
-    app.setWindowIcon(icon())
+    app.setWindowIcon(icon(app.styleHints().colorScheme() == Qt.ColorScheme.Dark))
     data_dir = args.data_dir or portable_user_directory() or Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation))
     server_name = "lingolite-" + hashlib.sha256(str(data_dir.resolve()).casefold().encode()).hexdigest()[:24]
     try:
@@ -80,11 +84,11 @@ def main(argv=None) -> int:
                 client.waitForBytesWritten(300)
                 client.disconnectFromServer()
                 return 0
-            QMessageBox.information(None, "LingoLite", "此数据目录已有 LingoLite 实例运行。请从托盘打开。")
+            QMessageBox.information(None, NAME_EN, f"此数据目录已有 {NAME_EN} 实例运行。请从托盘打开。")
             return 1
         store = UserStore(data_dir / "user.sqlite3")
     except Exception:
-        QMessageBox.critical(None, "LingoLite", "无法创建用户数据库，请检查数据目录权限或使用 --data-dir。")
+        QMessageBox.critical(None, NAME_EN, "无法创建用户数据库，请检查数据目录权限或使用 --data-dir。")
         return 2
     apply_theme(app, store.get("theme", "system"), store.get("transparency", 35))
     app.styleHints().colorSchemeChanged.connect(lambda *_: apply_theme(app, store.get("theme", "system")))
@@ -469,9 +473,13 @@ def main(argv=None) -> int:
     popup.sentence_view_requested.connect(controller.sentence_view)
     popup.fragment_requested.connect(controller.fragment)
     controller.signals.fragments.connect(controller.receive_fragments)
-    tray = QSystemTrayIcon(icon(), app)
-    tray.setToolTip("LingoLite · 中日德英离线词典")
+    tray = QSystemTrayIcon(tray_icon(app), app)
+    tray.setToolTip(NAME_EN)
     menu = QMenu()
+    def refresh_tray_icon():
+        tray.setIcon(tray_icon(app))
+    app.styleHints().colorSchemeChanged.connect(refresh_tray_icon)
+    menu.aboutToShow.connect(refresh_tray_icon)
     for title, callback in (("查词", controller.manual), ("生词本", controller.vocabulary),
                             ("设置", controller.settings), ("退出", app.quit)):
         action = QAction(title, menu)

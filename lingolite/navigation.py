@@ -6,12 +6,13 @@ import sqlite3
 import re
 
 from .contextual import overlaps, phrase_at, word_cue
+from .brand import NAME_EN
 from .dictionary import OfflineDictionary, normalize
 from .models import Sense
 
 
 PART_OF_SPEECH_NAMES = {"n": "名词", "v": "动词", "a": "形容词", "r": "副词"}
-CONTEXT_SOURCE = "LingoLite 离线搭配规则"
+CONTEXT_SOURCE = f"{NAME_EN} 离线搭配规则"
 
 
 def dictionary_editions(result):

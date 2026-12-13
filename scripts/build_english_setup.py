@@ -12,6 +12,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_ASSET = "LingoLite-Source-and-Licenses.zip"
 RELEASES = "https://github.com/yummy-h0101/LingoLite/releases"
+DISPLAY_NAME = "读见 · RibbonRead"
 EXCLUDED = {
     "userdata", "user.sqlite3", "startup-error.txt", "lingolite.lock", "自检报告.json",
     "__pycache__", ".env", "multilingual.sqlite3", "multilingual-manifest.json",
@@ -52,8 +53,8 @@ def main():
             encoding="utf-8-sig",
         )
         (stage / "开始使用.txt").write_text(
-            f"LingoLite {version} · Windows 10/11 x64 英文阅读试用版\n\n"
-            "在开始菜单打开 LingoLite，即可在支持的应用里选中英文。\n"
+            f"{DISPLAY_NAME} {version} · Windows 10/11 x64 英文阅读试用版\n\n"
+            f"在开始菜单打开 {DISPLAY_NAME}，即可在支持的应用里选中英文。\n"
             "如果浮窗没有出现，按 Ctrl+Alt+E，或通过托盘菜单手动输入。\n"
             "原句中可以点词查义、拖选短语，或切到中文译文。按 Ctrl+S 可收藏当前释义。\n"
             "试用版含英英、英汉查词和英译中离线模型。其他语言可使用完整多语言版。\n"
@@ -64,7 +65,7 @@ def main():
         (stage / "运行自检.cmd").write_text(
             '@echo off\nchcp 65001 >nul\n'
             'start "" /wait "%~dp0LingoLite.exe" --portable-check "%TEMP%\\LingoLite-self-check.json"\n'
-            'echo LingoLite self-check report: %TEMP%\\LingoLite-self-check.json\npause\n',
+            'echo RibbonRead self-check report: %TEMP%\\LingoLite-self-check.json\npause\n',
             encoding="utf-8",
         )
         subprocess.run([str(args.iscc.resolve()), "/Qp", f"/DStageDir={stage}", f"/DBuildVersion={version}",

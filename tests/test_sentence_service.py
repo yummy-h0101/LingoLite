@@ -124,7 +124,7 @@ def test_sentence_rendering_preserves_original_order_without_vertical_word_list(
 
 
 def test_theme_sets_light_and_dark_selection_for_active_and_inactive_menus(app):
-    for mode, expected in (("light", "#edf2fa"), ("dark", "#2c3443")):
+    for mode, expected in (("light", "#eaf2ff"), ("dark", "#1e2d47")):
         apply_theme(app, mode)
         for group in (QPalette.ColorGroup.Active, QPalette.ColorGroup.Inactive):
             assert app.palette().color(group, QPalette.ColorRole.Highlight).name() == expected

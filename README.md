@@ -1,4 +1,4 @@
-<h1 align="center">LingoLite</h1>
+<h1 align="center">读见 · RibbonRead</h1>
 
 <p align="center">读雅思、考研英语或英文资料，遇到卡住的长句，就在原句旁查清楚。</p>
 <p align="center">
@@ -8,11 +8,13 @@
 </p>
 <p align="center"><sub>Windows 10/11 x64 · 本地查词与离线英译中 · MIT 开源</sub></p>
 
-<p align="center"><img src="docs/screenshots/lingolite-hero.png" alt="划一下，接着读。LingoLite 在考研英语原句里高亮 perplexed 并显示释义。" width="100%" /></p>
+<p align="center"><img src="docs/brand/readme-hero.png" alt="读见 · RibbonRead。在原句旁查释义，接着读。" width="100%" /></p>
+
+从 0.4.5 起，RibbonRead 使用透明底的单色划词标志，浅色界面用纯黑，深色界面用浅灰蓝。浮窗用琥珀色标出正在查看的原文，用青绿色卡片承载释义。
 
 ## 看一遍演示
 
-复制一句、切出去翻译，回来还要找刚才读到哪。先看 LingoLite 怎么在原句旁查词，再一起做 **2003 年考研英语阅读 Text 2 第 47 题**。
+复制一句、切出去翻译，回来还要找刚才读到哪。先看读见怎么在原句旁查词，再一起做 **2003 年考研英语阅读 Text 2 第 47 题**。
 
 > Hearing allegations of cruelty to animals in research settings, many are perplexed that anyone would deliberately harm an animal.
 
@@ -52,9 +54,11 @@ https://github.com/user-attachments/assets/af947640-5c3f-4fb3-a158-2e6a7374f055
 
 ## 拿一篇正在读的英文，试 5 分钟
 
-1. 下载 [Windows 安装包](https://github.com/yummy-h0101/LingoLite/releases/latest/download/LingoLite-Windows-x64-Setup.exe)，双击安装，从开始菜单打开 LingoLite。
+1. 下载 [Windows 安装包](https://github.com/yummy-h0101/LingoLite/releases/latest/download/LingoLite-Windows-x64-Setup.exe)，双击安装，从开始菜单打开「读见 · RibbonRead」。
 2. 在网页、文本型 PDF 或文档里选中一句可复制的英文，按 `Ctrl+Alt+E`。
 3. 先查你卡住的词，读完再决定要不要看译文或收藏。如果应用取不到选区，可通过托盘菜单手动输入。
+
+从旧版 LingoLite 升级时，退出旧版后在原安装位置覆盖安装。读见沿用既有安装身份和用户数据路径，学习记录、设置和自定义词典继续使用。便携版升级时，保留原目录中的 `portable.flag` 和 `UserData`。
 
 内置英英、英汉词库和英译中模型。基本查词、原句阅读与英译中可以离线使用，无需注册。安装包约 199 MB，目前未做代码签名，Windows 可能显示未知发布者。 [发布页和 SHA-256 校验值](https://github.com/yummy-h0101/LingoLite/releases/latest)
 
@@ -68,7 +72,7 @@ https://github.com/user-attachments/assets/af947640-5c3f-4fb3-a158-2e6a7374f055
 
 ## 开源与构建
 
-LingoLite 使用 Python、PySide6、SQLite 和 Windows UI Automation。离线句子翻译使用 CTranslate2，英文结构分析使用 spaCy。设置里可导入自备的 MDX 2.x / StarDict 词典，联网句子服务需自行配置并开启。
+读见使用 Python、PySide6、SQLite 和 Windows UI Automation。离线句子翻译使用 CTranslate2，英文结构分析使用 spaCy。设置里可导入自备的 MDX 2.x / StarDict 词典，联网句子服务需自行配置并开启。
 
 <details>
 <summary>从源码运行</summary>

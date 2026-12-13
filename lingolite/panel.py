@@ -7,14 +7,15 @@ from urllib.parse import quote, unquote
 
 from PySide6.QtCore import QEvent, QPoint, QRect, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QColor, QCursor, QKeySequence, QPainter, QPainterPath, QShortcut, QTextDocument
-from PySide6.QtWidgets import QApplication, QComboBox, QFrame, QHBoxLayout, QLineEdit, QMenu, QPushButton, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QComboBox, QFrame, QHBoxLayout, QLineEdit, QMenu, QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
 from .glass import apply_backdrop
+from .brand import NAME_EN
 from .learning import ResultComposer
 from .models import LookupResult
 from .navigation import DefinitionTrail, dictionary_editions
 from .storage import ReadingNote, UserStore
-from .theme import PANEL_RADIUS, PANEL_WIDTH, POS, icon, label
+from .theme import PANEL_RADIUS, PANEL_WIDTH, POS, inline_selection_icon, label
 from .languages import BADGES, LEARNING_VIEWS, MAX_LOOKUP_LENGTH, language_name, selection_language
 
 MIN_PANEL_WIDTH = 250
@@ -69,8 +70,7 @@ class Popup(QFrame):
                                          primary_sources=store.get("dictionary_primary", {}))
         self.trail = DefinitionTrail(dictionary)
         self.setObjectName("popup")
-        self.setWindowTitle("LingoLite")
-        self.setWindowIcon(icon())
+        self.setWindowTitle(NAME_EN)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setMinimumWidth(MIN_PANEL_WIDTH)
@@ -79,10 +79,18 @@ class Popup(QFrame):
         self.outer.setContentsMargins(14, 8, 14, 9)
         self.outer.setSpacing(4)
         header = QHBoxLayout()
-        header.setSpacing(3)
-        self.word = label("LingoLite", "word", False)
+        header.setSpacing(5)
+        self.header_mark = label(wrap=False)
+        self.header_mark.setFixedSize(19, 22)
+        self.header_mark.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.header_mark.setTextInteractionFlags(Qt.TextInteractionFlag.NoTextInteraction)
+        self.update_header_mark()
+        header.addWidget(self.header_mark, alignment=Qt.AlignmentFlag.AlignVCenter)
+        self.word = label(name="word", wrap=False)
         self.word.setTextInteractionFlags(Qt.TextInteractionFlag.NoTextInteraction)
-        header.addWidget(self.word, 1)
+        self.word.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.set_heading(NAME_EN)
+        header.addWidget(self.word, 1, Qt.AlignmentFlag.AlignVCenter)
         self.save = self.tool("＋", "保存当前义项 · Ctrl+S", self.save_current)
         header.addWidget(self.save)
         self.menu_button = self.tool("···", "更多选项", self.open_menu)
@@ -126,7 +134,7 @@ class Popup(QFrame):
             button.clicked.connect(lambda checked=False, mode=mode: self.request_sentence_view(mode))
             switch.addWidget(button)
         switch.addStretch()
-        header.insertWidget(1, self.sentence_switch, 1)
+        header.insertWidget(2, self.sentence_switch, 1)
 
         self.scroll = QScrollArea()
         self.scroll.setFixedHeight(22)
@@ -175,7 +183,7 @@ class Popup(QFrame):
         self.inline_gloss = QFrame()
         self.inline_gloss.setObjectName("inlineGloss")
         gloss = QVBoxLayout(self.inline_gloss)
-        gloss.setContentsMargins(8, 4, 8, 5)
+        gloss.setContentsMargins(9, 5, 9, 7)
         gloss.setSpacing(2)
         gloss_header = QHBoxLayout()
         self.gloss_back = self.tool("‹", "返回上一层 · Alt+Left", self.go_back)
@@ -273,7 +281,7 @@ class Popup(QFrame):
         path.addRoundedRect(rect, PANEL_RADIUS, PANEL_RADIUS)
         dark = bool(QApplication.instance().property("lingolite_dark"))
         transparency = QApplication.instance().property("lingolite_transparency")
-        color = QColor("#1b2332" if dark else "#f7faff")
+        color = QColor("#111d30" if dark else "#f7faff")
         color.setAlpha(255 - round((35 if transparency is None else transparency) * 0.24))
         painter.fillPath(path, color)
         painter.setPen(QColor(200, 210, 228, 95) if dark else QColor(78, 96, 127, 105))
@@ -352,7 +360,7 @@ class Popup(QFrame):
             return
         self._reading_view = None
         self.set_empty()
-        self.word.setText(self.word.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, 198))
+        self.set_heading(text)
         self.definition.setText("…")
         self.definition.setTextFormat(Qt.TextFormat.PlainText)
         self.definition.setStyleSheet("")
@@ -416,7 +424,7 @@ class Popup(QFrame):
             self.entry_combo.addItem(entry.headword + (" · 原词" if entry.match == "exact" else " · 还原"))
         self._changing = False
         if not result.entries:
-            self.word.setText("未收录" if result.source_text.strip() else "LingoLite")
+            self.set_heading("未收录" if result.source_text.strip() else NAME_EN)
             self.definition.setText(result.message)
             self.definition.setTextFormat(Qt.TextFormat.PlainText)
             self.definition.setStyleSheet("")
@@ -457,7 +465,7 @@ class Popup(QFrame):
         view = self.presentation
         if not view:
             return
-        self.word.setText(self.word.fontMetrics().elidedText(entry.headword, Qt.TextElideMode.ElideRight, 198))
+        self.set_heading(entry.headword)
         self.word.setToolTip(entry.headword)
         self.set_linked_text(self.definition, "definition", view.primary.definition)
         self.show_pronunciation(self.pronunciation, entry.pronunciation, self.result.source_language, entry.headword)
@@ -750,7 +758,7 @@ class Popup(QFrame):
         pattern += r"[A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’-][A-Za-zÀ-ÖØ-öø-ÿ]+)*|[\u3040-\u30ff\u3400-\u9fff]+"
         parts, end = [], 0
         dark = bool(QApplication.instance().property("lingolite_dark"))
-        text_color = "#f1f4fa" if dark else "#1e2b40"
+        text_color = "#f1f6ff" if dark else "#142544"
         matches = []
         runs = list(re.finditer(pattern, text, re.I))
         candidates = [m.group()[i:i+size] for m in runs if re.match(r"[\u3040-\u30ff\u3400-\u9fff]", m.group())
@@ -771,8 +779,8 @@ class Popup(QFrame):
         for start, finish, term, identifier in matches:
             parts.append(escape(text[end:start]))
             selected = bool(selected_span and selected_span[0] <= start and finish <= selected_span[1])
-            emphasis = ("color:#e6f0ff;background-color:#365881;font-weight:600;" if dark else
-                        "color:#174ea6;background-color:#cfe2ff;font-weight:600;") if selected else f"color:{text_color};"
+            emphasis = ("color:#ffdda0;background-color:#4b351e;font-weight:600;" if dark else
+                        "color:#623b0d;background-color:#ffdf9c;font-weight:600;") if selected else f"color:{text_color};"
             href = f"word:{quote(term)}#{start}" if region == "source" else f"lookup:{region}:{start}:{quote(term)}#{self.link_token(text)}"
             guide = self.result.reading_guide if region == "source" else None
             main = guide and any(start < right and finish > left for left, right in guide.main_spans)
@@ -1149,6 +1157,17 @@ class Popup(QFrame):
                         widget.hide()
             self.source.setVisible(not constrained or (panel_width >= 300 and body_budget >= 90))
 
+    def set_heading(self, title):
+        self.word.setStyleSheet("font-size: 14px; font-weight: 600;" if title == NAME_EN else "")
+        self.word.setAccessibleName(title)
+        self.word.setToolTip(title)
+        self.word.setText(title)
+
+    def update_header_mark(self):
+        dark = bool(QApplication.instance().property("lingolite_dark"))
+        mark = inline_selection_icon(dark)
+        self.header_mark.setPixmap(mark.pixmap(self.header_mark.size(), self.devicePixelRatioF()))
+
     def resize_to_content(self):
         margins = self.outer.contentsMargins()
         screen = QApplication.screenAt(self._anchor or self.pos()) or QApplication.primaryScreen()
@@ -1174,6 +1193,10 @@ class Popup(QFrame):
         # Qt gives expanding top-level windows a 100 px floor in adjustSize.
         # Short results should follow the layout's actual height.
         self.resize(panel_width, self.outer.sizeHint().height())
+        if not self.word.isHidden() and self.word.accessibleName():
+            self.outer.activate()
+            self.word.setText(self.word.fontMetrics().elidedText(
+                self.word.accessibleName(), Qt.TextElideMode.ElideRight, self.word.width()))
         if self._resize_drag is None:
             self.reposition()
 
@@ -1215,7 +1238,7 @@ class Popup(QFrame):
         self.hide()
         self.result = LookupResult("")
         self.search.clear()
-        self.word.setText("LingoLite")
+        self.set_heading(NAME_EN)
         self.definition.setText("划选中文、日语、德语或英语，松开鼠标即可查看。")
         self.more.setChecked(False)
         self.search_bar.hide()
@@ -1313,8 +1336,16 @@ class Popup(QFrame):
             self.store.set(POPUP_LAYOUT_SIZE_KEY, self._manual_size)
         self.reposition()
 
+    def event(self, event):
+        handled = super().event(event)
+        if event.type() == QEvent.Type.DevicePixelRatioChange and hasattr(self, "header_mark"):
+            self.update_header_mark()
+        return handled
+
     def changeEvent(self, event):
         super().changeEvent(event)
+        if event.type() == QEvent.Type.PaletteChange and hasattr(self, "header_mark"):
+            self.update_header_mark()
         if event.type() == QEvent.Type.PaletteChange and getattr(self, "_text_regions", None):
             self.refresh_sentence_highlight()
         if event.type() == QEvent.Type.ActivationChange:

@@ -3,20 +3,36 @@ import json
 from pathlib import Path
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor, QTextCharFormat, QTextCursor
-from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout, QHBoxLayout, QHeaderView, QLineEdit, QMessageBox, QPushButton, QScrollArea, QSlider, QTableWidget, QTableWidgetItem, QTextBrowser, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QHeaderView, QLineEdit, QMessageBox, QPushButton, QScrollArea, QSlider, QTableWidget, QTableWidgetItem, QTextBrowser, QVBoxLayout, QWidget)
 from .dictionary import DATA_DIR
+from . import __version__
+from .brand import NAME_EN
 from .storage import UserStore
 from .windows import parse_hotkey
-from .theme import label, apply_theme
+from .theme import label, apply_theme, SelectionMark
 from .languages import LANGUAGES, NATIVE_NAMES
 
 class SettingsDialog(QDialog):
     def __init__(self, store: UserStore, configure_hotkey, parent=None, startup=None):
         super().__init__(parent)
         self.store, self.configure_hotkey = store, configure_hotkey
-        self.setWindowTitle("LingoLite · 设置")
+        self.setWindowTitle(f"{NAME_EN} · 设置")
         self.setMinimumWidth(440)
         root = QVBoxLayout(self)
+        root.setContentsMargins(20, 16, 20, 14)
+        root.setSpacing(14)
+        banner = QFrame()
+        banner.setObjectName("settingsBrand")
+        brand = QHBoxLayout(banner)
+        brand.setContentsMargins(12, 10, 14, 10)
+        brand.setSpacing(10)
+        brand.addWidget(SelectionMark(50, animate=True))
+        title = QVBoxLayout()
+        title.setSpacing(1)
+        title.addWidget(label("设置", "settingsTitle", False))
+        title.addWidget(label(NAME_EN, "caption", False))
+        brand.addLayout(title, 1)
+        root.addWidget(banner)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         content = QWidget()
@@ -26,6 +42,10 @@ class SettingsDialog(QDialog):
         area = QApplication.primaryScreen().availableGeometry()
         self.resize(540, min(760, max(360, area.height()-90)))
         form = QFormLayout()
+        form.setHorizontalSpacing(16)
+        form.setVerticalSpacing(9)
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        form.addRow(label("取词与快捷键", "settingsSection", False))
         self.hotkey = QLineEdit(store.get("hotkey", "Ctrl+Alt+E"))
         form.addRow("全局快捷键", self.hotkey)
         self.automatic = QCheckBox("划选或双击后直接显示结果")
@@ -40,21 +60,15 @@ class SettingsDialog(QDialog):
             self.autostart.setEnabled(False)
             self.autostart.setToolTip("无法读取当前 Windows 账户的启动设置。")
         form.addRow("开机自启动", self.autostart)
-        self.document_copy = QCheckBox("文档取词失败时，临时复制选区并恢复剪贴板")
+        self.document_copy = QCheckBox("取词失败时临时复制并恢复剪贴板")
         self.document_copy.setChecked(store.get("document_copy_fallback", True))
         self.document_copy.setToolTip("仅在 Word、WPS、PDF 阅读器及浏览器中，鼠标划选后的无障碍取词失败时使用。特殊剪贴板格式会跳过。")
         form.addRow("PDF / Word 兼容", self.document_copy)
+        form.addRow(label("语言与释义", "settingsSection", False))
         self.mode = QComboBox()
         self.mode.addItems(["学习语言优先 · 按需查看母语", "学习语言释义 + 母语辅助"])
         self.mode.setCurrentIndex(1 if store.get("chinese_assistance", store.profile().explanation_level <= 1) else 0)
         form.addRow("解释方式", self.mode)
-        dictionaries = QPushButton("导入 / 管理离线词典…")
-        from .dictionary_dialog import DictionaryDialog
-        dictionaries.clicked.connect(lambda: DictionaryDialog(store, self).exec())
-        form.addRow("本地词库", dictionaries)
-        self.offline_only = QCheckBox("仅使用离线词典和翻译，不调用联网模型")
-        self.offline_only.setChecked(store.get("offline_only", True))
-        form.addRow("离线使用", self.offline_only)
         self.native_language = QComboBox()
         for code, name in NATIVE_NAMES.items():
             self.native_language.addItem(name, code)
@@ -77,6 +91,15 @@ class SettingsDialog(QDialog):
         self.sentence_mode.setCurrentIndex(max(0, self.sentence_mode.findData(
             {"english": "learning", "chunks": "structure"}.get(stored_view, stored_view))))
         form.addRow("句子默认显示", self.sentence_mode)
+        form.addRow(label("词典与翻译服务", "settingsSection", False))
+        dictionaries = QPushButton("导入 / 管理离线词典…")
+        from .dictionary_dialog import DictionaryDialog
+        dictionaries.clicked.connect(lambda: DictionaryDialog(store, self).exec())
+        form.addRow("本地词库", dictionaries)
+        self.offline_only = QCheckBox("仅用离线词典和翻译")
+        self.offline_only.setToolTip("开启后不会调用联网模型。")
+        self.offline_only.setChecked(store.get("offline_only", True))
+        form.addRow("离线使用", self.offline_only)
         service = QPushButton("配置联网句子服务…")
         service.clicked.connect(lambda: SentenceServiceDialog(store, self).exec())
         form.addRow("可选联网服务", service)
@@ -85,6 +108,7 @@ class SettingsDialog(QDialog):
         model_import = QPushButton("导入其他语言的离线翻译包…")
         model_import.clicked.connect(self.import_model)
         form.addRow("离线语言包", model_import)
+        form.addRow(label("外观与学习记录", "settingsSection", False))
         self.theme = QComboBox()
         self.theme.addItems(["跟随系统", "浅色", "深色"])
         self.theme.setCurrentIndex(["system", "light", "dark"].index(store.get("theme", "system")))
@@ -120,7 +144,7 @@ class SettingsDialog(QDialog):
         save.setObjectName("primary")
         save.clicked.connect(self.apply)
         actions.addWidget(save)
-        layout.addLayout(actions)
+        root.addLayout(actions)
 
     def swap_languages(self):
         native, learning = self.native_language.currentData(), self.learning_language.currentData()
@@ -240,7 +264,7 @@ class VocabularyDialog(QDialog):
     def __init__(self, store: UserStore, parent=None):
         super().__init__(parent)
         self.store = store
-        self.setWindowTitle("LingoLite · 生词本")
+        self.setWindowTitle(f"{NAME_EN} · 生词本")
         self.resize(760, 460)
         layout = QVBoxLayout(self)
         self.summary = label("", "muted")
@@ -349,7 +373,7 @@ class VocabularyDialog(QDialog):
         self.reload()
 
     def export(self):
-        path, _ = QFileDialog.getSaveFileName(self, "导出学习数据（含已收藏的原句）", "lingolite-vocabulary.json", "JSON (*.json)")
+        path, _ = QFileDialog.getSaveFileName(self, "导出学习数据（含已收藏的原句）", "ribbonread-vocabulary.json", "JSON (*.json)")
         if path:
             try:
                 self.store.export(Path(path))
@@ -368,13 +392,13 @@ class VocabularyDialog(QDialog):
 class AboutDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("LingoLite · 数据与许可")
+        self.setWindowTitle(f"{NAME_EN} · 数据与许可")
         self.resize(600, 480)
         layout = QVBoxLayout(self)
         browser = QTextBrowser()
         browser.setOpenExternalLinks(False)
         manifest = json.loads((DATA_DIR / "manifest.json").read_text(encoding="utf-8"))
-        text = ("LingoLite 0.3 · 划词与连贯句子阅读\n\n"
+        text = (f"{NAME_EN} {__version__} · 划词与连贯句子阅读\n\n"
                 f"WordNet 3.0：{manifest['wordnet']['headwords']:,} 词头；"
                 f"{manifest['wordnet']['senses']:,} 义项。\n"
                 "https://wordnet.princeton.edu/\n"
